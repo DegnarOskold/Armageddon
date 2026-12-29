@@ -83,7 +83,7 @@ export interface CounterInstance {
   retreatedThisPhase: boolean;
 }
 
-export type TerrainType = 'open' | 'ash_waste' | 'jungle' | 'mountain' | 'sea';
+export type TerrainType = 'wasteland' | 'ash_waste' | 'jungle' | 'mountain' | 'sea';
 
 export interface MapNeighbor {
   to: string;
@@ -98,6 +98,7 @@ export interface MapAreaDef {
   terrain: TerrainType;
   isImpassable?: boolean;
   isOrkTerritory?: boolean;
+  isBorderArea?: boolean;
   supplyFaction?: Faction;
   initialStructureId?: string;
   neighbors: MapNeighbor[];

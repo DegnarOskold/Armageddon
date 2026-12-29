@@ -268,10 +268,10 @@ export function deployOrkNorthernWave(state: GameState): { state: GameState; eve
   const next = cloneState(state);
   const events: TurnEvent[] = [];
 
-  const tribeToSupply: Record<string, string> = {
-    evil_sunz: 'ork_supply_west',
-    goffs: 'ork_supply_central',
-    bad_moons: 'ork_supply_east',
+  const tribeToSupply: Record<string, string[]> = {
+    bad_moons: ['ork_j1', 'ork_j2'],
+    goffs: ['ork_j3', 'ork_j4'],
+    evil_sunz: ['ork_j5', 'ork_j6'],
   };
 
   const pooledOrks = Object.values(next.counters)
@@ -284,10 +284,11 @@ export function deployOrkNorthernWave(state: GameState): { state: GameState; eve
 
   for (const inst of pooledOrks) {
     const def = COUNTER_BY_ID[inst.id];
-    const preferred = def.tribe ? tribeToSupply[def.tribe] : undefined;
-    const candidateAreas = preferred
-      ? [preferred, ...ORK_SUPPLY_AREA_IDS.filter((id) => id !== preferred)]
-      : ORK_SUPPLY_AREA_IDS;
+    const preferred = def.tribe ? tribeToSupply[def.tribe] ?? [] : [];
+    const candidateAreas = [
+      ...preferred,
+      ...ORK_SUPPLY_AREA_IDS.filter((id) => !preferred.includes(id)),
+    ];
 
     const dest = candidateAreas.find((areaId) => canCounterEnterArea(next, inst.id, areaId, true));
     if (dest) {

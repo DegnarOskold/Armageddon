@@ -329,24 +329,24 @@ export const RulesScreen: React.FC<RulesContentProps> = ({ mode, onClose }) => {
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
               <h2 className="font-display font-bold text-amber-200 text-sm uppercase">
-                Terrain Effects
+                Terrain Effects (1992 Board Legend)
               </h2>
               <ul className="list-disc list-inside space-y-1.5 leading-relaxed">
                 <li>
-                  <strong>Open / Industrial:</strong> 1 MP per area.
+                  <strong>Wasteland (Ochre Plains):</strong> Normal movement — 1 MP per area.
                 </li>
                 <li>
-                  <strong>Ash Wastes & Equatorial Jungle:</strong> Units{' '}
+                  <strong>Ash Waste (Cratered Grey) & Jungle (Green):</strong> Units{' '}
                   <strong>must stop immediately</strong> for the remainder of the Movement Phase
                   upon entering. Supply lines still pass through normally.
                 </li>
                 <li>
-                  <strong>Palidus Mountains & Diablo Ridge:</strong> Impassable; blocks movement,
-                  retreats, and supply lines.
+                  <strong>Mount Diablo & Palidus Mountains / Sea:</strong> Impassable; block
+                  movement, retreats, and supply lines.
                 </li>
                 <li>
-                  <strong>Rivers (Stygies, Diabolus, Skeletus):</strong> -1 CRT if ALL attackers
-                  cross a river edge.
+                  <strong>Rivers (Minos, Styx, Diabolus, Eumenides, Stygies, Plutus, Hemlock, Skeletus):</strong>{' '}
+                  -1 CRT if ALL attackers cross a river edge.
                 </li>
               </ul>
             </section>
@@ -357,9 +357,10 @@ export const RulesScreen: React.FC<RulesContentProps> = ({ mode, onClose }) => {
               </h2>
               <p className="leading-relaxed">
                 At the end of your own Action Segment, every stack must trace an unbroken path of
-                any length back to a friendly Supply Area (Imperium: <strong>Helsreach</strong>,{' '}
-                <strong>Tartarus</strong>, <strong>Acheron</strong>; Orks: 3 Northern Drop Zones)
-                without passing through enemy units or Mountains.
+                any length back to a friendly Supply Area (Imperium: <strong>5 Supply Areas</strong>{' '}
+                at Helsreach, SE Coast East, Tartarus, Mid-East Factory, and Far-NE Factory; Orks:{' '}
+                <strong>6 Equatorial Jungle Supply Areas</strong> along the top edge) without
+                passing through enemy units or Mountains.
               </p>
               <ul className="list-disc list-inside space-y-1">
                 <li>

@@ -421,24 +421,34 @@ export const BottomDock: React.FC = () => {
               </span>
             </div>
 
-            {gameState.activeFaction === 'imperial' &&
-              gameState.currentPhase === 'movement' &&
-              areaCounters.some((c) => COUNTER_BY_ID[c.id].faction === 'imperial') && (
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {selectedMoveCounterIds.length > 0 && (
-                    <span className="text-[10px] font-mono font-bold text-sky-300">
-                      {legalMoveCount} Dest → Tap Map
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => selectAllMovableInArea(area.id)}
-                    className="px-2 py-1 rounded-lg bg-blue-900/80 border border-blue-400/40 text-[10px] font-bold text-blue-100"
-                  >
-                    Select Stack
-                  </button>
-                </div>
-              )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {gameState.activeFaction === 'imperial' &&
+                gameState.currentPhase === 'movement' &&
+                areaCounters.some((c) => COUNTER_BY_ID[c.id].faction === 'imperial') && (
+                  <>
+                    {selectedMoveCounterIds.length > 0 && (
+                      <span className="text-[10px] font-mono font-bold text-sky-300">
+                        {legalMoveCount} Dest → Tap Map
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => selectAllMovableInArea(area.id)}
+                      className="px-2 py-1 rounded-lg bg-blue-900/80 border border-blue-400/40 text-[10px] font-bold text-blue-100"
+                    >
+                      Select Stack
+                    </button>
+                  </>
+                )}
+              <button
+                type="button"
+                onClick={() => useGameStore.getState().selectArea(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                aria-label="Close Area Inspector"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {areaCounters.length === 0 ? (

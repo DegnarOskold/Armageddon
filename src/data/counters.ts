@@ -293,18 +293,18 @@ function buildStructureAndMarkerCounters(): CounterDef[] {
     });
   });
 
-  // 10 Imperial Factories (0-1-0 / Smoking Ruins 0-0-0)
+  // 10 Imperial Factories (0-1-0 / Smoking Ruins 0-0-0) — exact 1992 board positions
   const factories: [string, string, string][] = [
-    ['struct_fac_helsreach_docks', 'Helsreach Docks Factory', 'H.Docks'],
-    ['struct_fac_stygies_works', 'Stygies Works', 'Stygies'],
-    ['struct_fac_palidus_foundry', 'Palidus Foundry', 'Palidus'],
-    ['struct_fac_hades_annex', 'Hades Annex Factory', 'H.Annex'],
-    ['struct_fac_diabolus_refinery', 'Diabolus Refinery', 'Diab.Ref'],
-    ['struct_fac_infernus_smelters', 'Infernus Smelters', 'Inf.Smlt'],
-    ['struct_fac_ash_belt_plant', 'Ash Belt Manufactorum', 'Ash Plt'],
-    ['struct_fac_tartarus_manufactorum', 'Tartarus Manufactorum', 'Tart.Fac'],
-    ['struct_fac_skeletus_arsenal', 'Skeletus Arsenal', 'Skel.Ars'],
-    ['struct_fac_acheron_shipyards', 'Acheron Shipyards', 'Ach.Yard'],
+    ['struct_fac_ne_ash', 'NE Ash Waste Factory', 'NE Ash F'],
+    ['struct_fac_far_ne', 'Far-NE Supply Factory', 'NE Sup F'],
+    ['struct_fac_south_diablo', 'Diablo South Factory', 'Diab. Fac'],
+    ['struct_fac_central_ash', 'Central Ash Factory', 'Cent. Fac'],
+    ['struct_fac_central_east', 'Central-East Factory', 'Cent-E F'],
+    ['struct_fac_mid_east', 'Mid-East Supply Factory', 'Mid-E F'],
+    ['struct_fac_south_palidus', 'Palidus South Factory', 'Pal.S Fac'],
+    ['struct_fac_south_central', 'South-Central Factory', 'S-Cent F'],
+    ['struct_fac_se_coast_w', 'SE Coast Factory West', 'SE Fac W'],
+    ['struct_fac_se_coast_e', 'SE Coast Supply Factory', 'SE Sup F'],
   ];
   factories.forEach(([id, name, shortName]) => {
     list.push({
@@ -495,16 +495,16 @@ export const HIVE_IDS = [
 ];
 
 export const FACTORY_IDS = [
-  'struct_fac_helsreach_docks',
-  'struct_fac_stygies_works',
-  'struct_fac_palidus_foundry',
-  'struct_fac_hades_annex',
-  'struct_fac_diabolus_refinery',
-  'struct_fac_infernus_smelters',
-  'struct_fac_ash_belt_plant',
-  'struct_fac_tartarus_manufactorum',
-  'struct_fac_skeletus_arsenal',
-  'struct_fac_acheron_shipyards',
+  'struct_fac_ne_ash',
+  'struct_fac_far_ne',
+  'struct_fac_south_diablo',
+  'struct_fac_central_ash',
+  'struct_fac_central_east',
+  'struct_fac_mid_east',
+  'struct_fac_south_palidus',
+  'struct_fac_south_central',
+  'struct_fac_se_coast_w',
+  'struct_fac_se_coast_e',
 ];
 
 export const SPACE_MARINE_IDS = [

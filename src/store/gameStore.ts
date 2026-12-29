@@ -30,7 +30,7 @@ import { audioEngine, AudioSettings } from '../audio/audioEngine';
 
 export type AppScreen = 'menu' | 'rules' | 'tutorials' | 'game';
 
-const CAMPAIGN_SAVE_KEY = 'armageddon92_campaign_save_v1';
+const CAMPAIGN_SAVE_KEY = 'armageddon92_campaign_save_v2';
 const TUTORIAL_DONE_KEY = 'armageddon92_tutorials_done_v1';
 
 function loadSavedCampaign(): GameState | null {

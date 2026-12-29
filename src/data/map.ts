@@ -1,210 +1,347 @@
-import { MapAreaDef, MapNeighbor, TerrainType, Faction } from '../engine/types';
+import { Faction, MapAreaDef, MapNeighbor, TerrainType } from '../engine/types';
 
 export interface RiverSegment {
   id: string;
   name: string;
-  fromArea: string;
-  toArea: string;
   svgPath: string;
+  labelPos: [number, number];
+  showLabel: boolean;
 }
 
-interface RawAreaSpec {
+export interface OrkBorderSegment {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * Shared Planar Mesh Vertices in Original 1992 Battle for Armageddon Board Coordinates:
+ * u: 0..1000 (West/Left Ork Jungle -> East/Right Build Points Track)
+ * v: 0..1000 (North/Top Hades Sea -> South/Bottom Helsreach & Tartarus Sea)
+ *
+ * Rotated 90° Clockwise into Portrait iPhone 17 Coordinates via:
+ *   x = 1000 - v,  y = u
+ * Putting Ork Equatorial Jungle along the TOP, Hades/Diablo/Acheron on the RIGHT,
+ * Palidus Mountains vertically down the CENTER, and Helsreach/Tartarus on the LEFT/BOTTOM-LEFT.
+ */
+const MESH_VERTICES: Record<string, [number, number]> = {
+  // Far West Edge (u = 0)
+  w0: [0, 140],
+  w1: [0, 225],
+  w2: [0, 265],
+  w3: [0, 355],
+  w4: [0, 380],
+  w5: [0, 465],
+  w6: [0, 555],
+  w7: [0, 645],
+  w8: [0, 750],
+  w9: [0, 895],
+
+  // Inner Equatorial Jungle Rim (u ~ 78..105)
+  j0: [78, 155],
+  j1: [82, 225],
+  j2: [84, 270],
+  j3: [88, 355],
+  j4: [95, 385],
+  j5: [98, 465],
+  j6: [95, 555],
+  j7: [98, 645],
+  j8: [102, 745],
+  j9: [105, 875],
+
+  // River Minos & Western Tip of Palidus (u ~ 115..172)
+  m0: [115, 130],
+  m1: [148, 235],
+  m2: [130, 355],
+  m3: [168, 415],
+  m4: [165, 470],
+  m5: [172, 520],
+
+  // Continuous Dashed Ork / Imperial Border & River Styx (u ~ 185..225)
+  b0: [218, 95],
+  b1: [205, 195],
+  b2: [185, 315],
+  b4: [195, 615],
+  b5: [212, 730],
+  b6: [225, 845],
+
+  // River Diabolus, Palidus Mid & Styx East Column (u ~ 282..350)
+  d0: [332, 78],
+  d1: [350, 178],
+  d2: [348, 285],
+  p1: [308, 312],
+  p2: [305, 405],
+  p3: [282, 515],
+  p4: [285, 622],
+  p5: [335, 705],
+  p6: [305, 825],
+
+  // Diablo West Rim, Palidus East Shoulder, Helsreach Peninsula (u ~ 330..458)
+  c0: [435, 58],
+  c1: [392, 130],
+  c2: [405, 222],
+  c3: [408, 295],
+  c4: [405, 395],
+  c5: [385, 518],
+  c6: [380, 612],
+  c7: [385, 725],
+  c8: [362, 855],
+  c9: [330, 955],
+  c10: [458, 975],
+  c11: [455, 865],
+
+  // Hades, Diablo East Rim, Infernus & River Stygies Spine (u ~ 452..518)
+  h0: [515, 18],
+  h1: [512, 105],
+  h2: [515, 195],
+  h3: [508, 275],
+  h4: [502, 375],
+  h5: [495, 455],
+  h6: [518, 495],
+  h7: [488, 565],
+  h8: [458, 622],
+  h9: [452, 725],
+
+  // River Eumenides West, Central Ash Wastes & Stygies East Bank (u ~ 538..635)
+  e0: [605, 18],
+  e1: [582, 108],
+  e2: [565, 220],
+  e3: [578, 285],
+  e4: [615, 335],
+  e5: [558, 415],
+  e6: [635, 442],
+  e7: [602, 572],
+  e8: [565, 698],
+  e9: [538, 848],
+
+  // NE Ash Wastes, Acheron West, Plutus & River Skeletus (u ~ 678..758)
+  f0: [705, 20],
+  f1: [688, 85],
+  f2: [685, 218],
+  f3: [758, 85],
+  f4: [755, 230],
+  f5: [735, 340],
+  f6: [755, 458],
+  f7: [725, 615],
+  f8: [678, 720],
+  f9: [688, 835],
+  f10: [695, 930],
+  f11: [695, 985],
+
+  // Far East Rim: Eumenides East, Acheron East, Hemlock, SE Coast & Tartarus (u ~ 772..905)
+  r0: [825, 22],
+  r1: [855, 118],
+  r2: [858, 245],
+  r3: [865, 370],
+  r4: [862, 465],
+  r5: [845, 560],
+  r6: [835, 695],
+  r7: [818, 818],
+  r8: [775, 918],
+  r9: [772, 985],
+  r10: [895, 985],
+  r11: [888, 868],
+  r12: [905, 785],
+
+  // Far Right Edge of Original Board (u = 1000, touching Build Points Track 20..0)
+  x0: [1000, 22],
+  x1: [1000, 128],
+  x2: [1000, 275],
+  x3: [1000, 445],
+  x4: [1000, 555],
+  x5: [1000, 700],
+  x6: [1000, 785],
+  x7: [1000, 985],
+};
+
+function rotate90CW(u: number, v: number): [number, number] {
+  return [1000 - v, u];
+}
+
+function getRotatedPoint(vertexId: string): [number, number] {
+  const [u, v] = MESH_VERTICES[vertexId];
+  return rotate90CW(u, v);
+}
+
+function computePolygonCentroid(pts: [number, number][]): [number, number] {
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    const cross = x1 * y2 - x2 * y1;
+    area += cross;
+    cx += (x1 + x2) * cross;
+    cy += (y1 + y2) * cross;
+  }
+  area *= 0.5;
+  if (Math.abs(area) < 1e-4) {
+    return [
+      pts.reduce((s, p) => s + p[0], 0) / pts.length,
+      pts.reduce((s, p) => s + p[1], 0) / pts.length,
+    ];
+  }
+  return [Math.round((cx / (6 * area)) * 10) / 10, Math.round((cy / (6 * area)) * 10) / 10];
+}
+
+interface RawZoneSpec {
   id: string;
   name: string;
   shortName: string;
   terrain: TerrainType;
   isImpassable?: boolean;
   isOrkTerritory?: boolean;
+  isBorderArea?: boolean;
   supplyFaction?: Faction;
   initialStructureId?: string;
-  svgPath: string;
-  centroid: [number, number];
-  labelOffset?: [number, number];
+  ring: string[];
 }
 
 /**
- * 38 Hand-Crafted Vector Areas representing Armageddon Secundus (viewBox 0 0 800 980).
- * Designed for crisp portrait readability on iPhone 17 with generous touch targets.
+ * All 64 Authentic 1992 Battle for Armageddon Zones:
+ * - 6 Equatorial Jungle Ork Supply Areas + 8 Ork Wasteland Staging Areas (14 Ork Territory)
+ * - 2 Impassable Volcanic Mountain Massifs (Mount Diablo & Palidus Mountains)
+ * - 8 Cratered Ash Waste Zones across 4 Pockets (including 2 Ash Waste Factories)
+ * - 5 Imperial Hives (Hades, Infernus, Acheron, Helsreach, Tartarus)
+ * - 10 Imperial Factories (2 inside Ash Wastes + 8 in Wastelands)
+ * - 5 Imperial Supply Areas (Helsreach, SE Coast East, Tartarus, Mid-East, Far-NE)
+ * - 6 Imperial Border Areas directly adjacent to the dashed Ork Territory boundary
+ * - 1 South-Central Coastal Jungle patch
  */
-const RAW_AREAS: RawAreaSpec[] = [
-  // ==================== ROW 0: NORTHERN ORK STAGING & SUPPLY (6 Areas) ====================
+const RAW_ZONES: RawZoneSpec[] = [
+  // ==================== 6 ORK EQUATORIAL JUNGLE ZONES (ALL 6 ORK SUPPLY) ====================
   {
-    id: 'ork_supply_west',
-    name: 'Ork Drop Zone West',
-    shortName: 'Ork Sup W',
-    terrain: 'open',
+    id: 'ork_j1',
+    name: 'Equatorial Jungle I',
+    shortName: 'Jungle 1',
+    terrain: 'jungle',
     isOrkTerritory: true,
     supplyFaction: 'ork',
-    svgPath: 'M 24 26 L 154 22 L 160 128 L 28 134 Z',
-    centroid: [92, 78],
+    ring: ['w0', 'j0', 'j1', 'w1'],
   },
   {
-    id: 'ork_north_west',
-    name: 'Red Sunz Encampment',
-    shortName: 'Sunz Camp',
-    terrain: 'open',
-    isOrkTerritory: true,
-    svgPath: 'M 154 22 L 284 20 L 280 126 L 160 128 Z',
-    centroid: [219, 74],
-  },
-  {
-    id: 'ork_supply_central',
-    name: 'Ork Drop Zone Central',
-    shortName: 'Ork Sup C',
-    terrain: 'open',
+    id: 'ork_j2',
+    name: 'Equatorial Jungle II',
+    shortName: 'Jungle 2',
+    terrain: 'jungle',
     isOrkTerritory: true,
     supplyFaction: 'ork',
-    svgPath: 'M 284 20 L 414 22 L 408 128 L 280 126 Z',
-    centroid: [347, 74],
+    ring: ['w2', 'j2', 'j3', 'w3'],
   },
   {
-    id: 'ork_north_central',
-    name: "Ghazghkull's Warcamp",
-    shortName: 'Goff Camp',
-    terrain: 'open',
-    isOrkTerritory: true,
-    svgPath: 'M 414 22 L 542 20 L 534 126 L 408 128 Z',
-    centroid: [474, 74],
-  },
-  {
-    id: 'ork_north_east',
-    name: 'Bad Moon Mekyards',
-    shortName: 'Moon Camp',
-    terrain: 'open',
-    isOrkTerritory: true,
-    svgPath: 'M 542 20 L 664 24 L 656 130 L 534 126 Z',
-    centroid: [599, 75],
-  },
-  {
-    id: 'ork_supply_east',
-    name: 'Ork Drop Zone East',
-    shortName: 'Ork Sup E',
-    terrain: 'open',
+    id: 'ork_j3',
+    name: 'Equatorial Jungle III',
+    shortName: 'Jungle 3',
+    terrain: 'jungle',
     isOrkTerritory: true,
     supplyFaction: 'ork',
-    svgPath: 'M 664 24 L 776 30 L 772 136 L 656 130 Z',
-    centroid: [718, 80],
+    ring: ['w4', 'j4', 'j5', 'w5'],
+  },
+  {
+    id: 'ork_j4',
+    name: 'Equatorial Jungle IV',
+    shortName: 'Jungle 4',
+    terrain: 'jungle',
+    isOrkTerritory: true,
+    supplyFaction: 'ork',
+    ring: ['w5', 'j5', 'j6', 'w6'],
+  },
+  {
+    id: 'ork_j5',
+    name: 'Equatorial Jungle V',
+    shortName: 'Jungle 5',
+    terrain: 'jungle',
+    isOrkTerritory: true,
+    supplyFaction: 'ork',
+    ring: ['w7', 'j7', 'j8', 'w8'],
+  },
+  {
+    id: 'ork_j6',
+    name: 'Equatorial Jungle VI',
+    shortName: 'Jungle 6',
+    terrain: 'jungle',
+    isOrkTerritory: true,
+    supplyFaction: 'ork',
+    ring: ['w8', 'j8', 'j9', 'w9'],
   },
 
-  // ==================== ROW 1: EQUATORIAL JUNGLE (6 Areas — Stop on Entry) ====================
+  // ==================== 8 ORK WASTELAND STAGING ZONES (DASHED BORDER) ====================
   {
-    id: 'jungle_west',
-    name: 'Equatorial Jungle West',
-    shortName: 'Jungle W',
-    terrain: 'jungle',
+    id: 'ork_w1',
+    name: 'Minos West Staging',
+    shortName: 'Minos W',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 28 134 L 160 128 L 152 246 L 34 252 Z',
-    centroid: [94, 190],
+    ring: ['w1', 'j1', 'j0', 'm1', 'j2', 'w2'],
   },
   {
-    id: 'jungle_stygies',
-    name: 'Stygies Headwaters Jungle',
-    shortName: 'Stygies Jgl',
-    terrain: 'jungle',
+    id: 'ork_w2',
+    name: 'NW Coast Ork Staging',
+    shortName: 'NW Ork',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 160 128 L 280 126 L 286 242 L 152 246 Z',
-    centroid: [219, 185],
+    ring: ['j0', 'm0', 'b0', 'b1', 'm1'],
   },
   {
-    id: 'jungle_pass',
-    name: 'Equatorial Jungle Pass',
-    shortName: 'Jungle Pass',
-    terrain: 'jungle',
+    id: 'ork_w3',
+    name: 'Upper Minos West',
+    shortName: 'Ork Mid-N',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 280 126 L 408 128 L 412 244 L 286 242 Z',
-    centroid: [346, 185],
+    ring: ['w3', 'j3', 'j2', 'm1', 'm2', 'j4', 'w4'],
   },
   {
-    id: 'jungle_central',
-    name: 'Equatorial Jungle Central',
-    shortName: 'Jungle C',
-    terrain: 'jungle',
+    id: 'ork_w4',
+    name: 'Minos East Staging',
+    shortName: 'Minos E',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 408 128 L 534 126 L 538 242 L 412 244 Z',
-    centroid: [473, 185],
+    ring: ['m1', 'b1', 'b2', 'm3', 'm2'],
   },
   {
-    id: 'jungle_diabolus',
-    name: 'Diabolus Headwaters',
-    shortName: 'Diab. Jgl',
-    terrain: 'jungle',
+    id: 'ork_w4b',
+    name: 'Palidus West Staging',
+    shortName: 'Pal. W Ork',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 534 126 L 656 130 L 652 246 L 538 242 Z',
-    centroid: [595, 186],
+    ring: ['j4', 'm2', 'm3', 'm4', 'm5', 'j6', 'j5'],
   },
   {
-    id: 'jungle_east',
-    name: 'Equatorial Jungle East',
-    shortName: 'Jungle E',
-    terrain: 'jungle',
+    id: 'ork_w5',
+    name: 'Upper Styx Ork Plain',
+    shortName: 'Styx Ork N',
+    terrain: 'wasteland',
     isOrkTerritory: true,
-    svgPath: 'M 656 130 L 772 136 L 766 254 L 652 246 Z',
-    centroid: [712, 191],
+    ring: ['w6', 'j6', 'm5', 'b4', 'j7', 'w7'],
+  },
+  {
+    id: 'ork_w6',
+    name: 'Mid Styx Ork Plain',
+    shortName: 'Styx Ork M',
+    terrain: 'wasteland',
+    isOrkTerritory: true,
+    ring: ['j7', 'b4', 'b5', 'j8'],
+  },
+  {
+    id: 'ork_w7',
+    name: 'SW Coast Ork Plain',
+    shortName: 'SW Ork',
+    terrain: 'wasteland',
+    isOrkTerritory: true,
+    ring: ['j8', 'b5', 'b6', 'j9'],
   },
 
-  // ==================== ROW 2: NORTHERN IMPERIAL CORDON (5 Areas) ====================
+  // ==================== 2 IMPASSABLE VOLCANIC MOUNTAIN MASSIFS ====================
   {
-    id: 'stygies_works',
-    name: 'Stygies Works',
-    shortName: 'Stygies Wks',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_stygies_works',
-    svgPath: 'M 34 252 L 152 246 L 178 368 L 42 374 Z',
-    centroid: [102, 310],
-  },
-  {
-    id: 'stygies_ford',
-    name: 'Stygies Approaches',
-    shortName: 'Stygies Frd',
-    terrain: 'open',
-    svgPath: 'M 152 246 L 286 242 L 310 364 L 178 368 Z',
-    centroid: [232, 305],
-  },
-  {
-    id: 'mannheim_line',
-    name: 'Mannheim Border Line',
-    shortName: 'Mannheim',
-    terrain: 'open',
-    svgPath: 'M 286 242 L 456 243 L 452 366 L 310 364 Z',
-    centroid: [376, 304],
-  },
-  {
-    id: 'diabolus_refinery',
-    name: 'Diabolus Refinery',
-    shortName: 'Diab. Ref',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_diabolus_refinery',
-    svgPath: 'M 456 243 L 614 245 L 604 368 L 452 366 Z',
-    centroid: [531, 305],
-  },
-  {
-    id: 'hades_approaches',
-    name: 'Hades Northern Plain',
-    shortName: 'Hades N.',
-    terrain: 'open',
-    svgPath: 'M 614 245 L 766 254 L 760 374 L 604 368 Z',
-    centroid: [686, 310],
-  },
-
-  // ==================== ROW 3: UPPER SECUNDUS — HELSREACH, PALIDUS, HADES (6 Areas) ====================
-  {
-    id: 'helsreach_hive',
-    name: 'Helsreach Hive (Port)',
-    shortName: 'HELSREACH',
-    terrain: 'open',
-    supplyFaction: 'imperial',
-    initialStructureId: 'struct_hive_helsreach',
-    svgPath: 'M 42 374 L 178 368 L 166 510 L 48 512 Z',
-    centroid: [108, 442],
-  },
-  {
-    id: 'helsreach_docks',
-    name: 'Helsreach Docks',
-    shortName: 'H. Docks',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_helsreach_docks',
-    svgPath: 'M 178 368 L 310 364 L 288 504 L 166 510 Z',
-    centroid: [235, 437],
+    id: 'diablo_mountains',
+    name: 'Mount Diablo',
+    shortName: 'DIABLO',
+    terrain: 'mountain',
+    isImpassable: true,
+    ring: ['c1', 'h1', 'h2', 'c2'],
   },
   {
     id: 'palidus_mountains',
@@ -212,307 +349,503 @@ const RAW_AREAS: RawAreaSpec[] = [
     shortName: 'PALIDUS MTS',
     terrain: 'mountain',
     isImpassable: true,
-    svgPath: 'M 310 364 L 418 365 L 404 504 L 288 504 Z',
-    centroid: [355, 434],
+    ring: ['m3', 'p2', 'c4', 'h5', 'c5', 'p3', 'm5', 'm4'],
+  },
+
+  // ==================== 6 IMPERIAL BORDER AREAS (NEXT TO ORK TERRITORY) ====================
+  {
+    id: 'imp_b1',
+    name: 'NW Coast Border',
+    shortName: 'NW Border',
+    terrain: 'wasteland',
+    isBorderArea: true,
+    ring: ['b0', 'd0', 'd1', 'b1'],
   },
   {
-    id: 'palidus_foundry',
-    name: 'Palidus Foundry',
-    shortName: 'Palidus Fdy',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_palidus_foundry',
-    svgPath: 'M 418 365 L 534 367 L 522 506 L 404 504 Z',
-    centroid: [470, 436],
+    id: 'imp_b2',
+    name: 'Diabolus West Border',
+    shortName: 'Diab. W',
+    terrain: 'wasteland',
+    isBorderArea: true,
+    ring: ['b1', 'd1', 'd2', 'p1', 'b2'],
+  },
+  {
+    id: 'ash_palidus_w',
+    name: 'Palidus North Ash W',
+    shortName: 'Pal. Ash W',
+    terrain: 'ash_waste',
+    isBorderArea: true,
+    ring: ['b2', 'p1', 'p2', 'm3'],
+  },
+  {
+    id: 'imp_b4',
+    name: 'Palidus SW Border',
+    shortName: 'Pal. SW',
+    terrain: 'wasteland',
+    isBorderArea: true,
+    ring: ['m5', 'p3', 'p4', 'b4'],
+  },
+  {
+    id: 'imp_b5',
+    name: 'Styx Mid Border',
+    shortName: 'Styx Mid',
+    terrain: 'wasteland',
+    isBorderArea: true,
+    ring: ['b4', 'p4', 'p5', 'b5'],
+  },
+  {
+    id: 'imp_b6',
+    name: 'Styx Estuary Border',
+    shortName: 'Styx Bay',
+    terrain: 'wasteland',
+    isBorderArea: true,
+    ring: ['b5', 'p5', 'p6', 'b6'],
+  },
+
+  // ==================== NORTH & NORTH-CENTRAL (HADES, DIABLO, INFERNUS) ====================
+  {
+    id: 'north_bay_w',
+    name: 'Diabolus Estuary',
+    shortName: 'Diab. Bay',
+    terrain: 'wasteland',
+    ring: ['d0', 'c0', 'c1', 'd1'],
+  },
+  {
+    id: 'hades_west',
+    name: 'Hades West Coast',
+    shortName: 'Hades W',
+    terrain: 'wasteland',
+    ring: ['c0', 'h0', 'h1', 'c1'],
   },
   {
     id: 'hades_hive',
     name: 'Hades Hive',
-    shortName: 'HADES HIVE',
-    terrain: 'open',
+    shortName: 'HADES',
+    terrain: 'wasteland',
     initialStructureId: 'struct_hive_hades',
-    svgPath: 'M 534 367 L 656 370 L 648 508 L 522 506 Z',
-    centroid: [590, 438],
+    ring: ['h0', 'e0', 'e1', 'h1'],
   },
   {
-    id: 'hades_annex',
-    name: 'Hades Annex Factory',
-    shortName: 'Hades Anx',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_hades_annex',
-    svgPath: 'M 656 370 L 760 374 L 754 510 L 648 508 Z',
-    centroid: [705, 441],
+    id: 'diabolus_mid',
+    name: 'Diablo West Plain',
+    shortName: 'Diab. Pln',
+    terrain: 'wasteland',
+    ring: ['d1', 'c1', 'c2', 'c3', 'd2'],
   },
-
-  // ==================== ROW 4: MID SECUNDUS — ASH WASTES, DIABLO RIDGE, INFERNUS (6 Areas) ====================
   {
-    id: 'west_ash_wastes',
-    name: 'Western Ash Wastes',
-    shortName: 'West Ash',
+    id: 'ash_palidus_e',
+    name: 'Palidus North Ash E',
+    shortName: 'Pal. Ash E',
     terrain: 'ash_waste',
-    svgPath: 'M 48 512 L 166 510 L 178 650 L 58 654 Z',
-    centroid: [113, 582],
+    ring: ['p1', 'd2', 'c3', 'c4', 'p2'],
   },
   {
-    id: 'central_ash_wastes',
-    name: 'Palidus Ash Wastes',
-    shortName: 'Palidus Ash',
-    terrain: 'ash_waste',
-    svgPath: 'M 166 510 L 316 504 L 314 646 L 178 650 Z',
-    centroid: [243, 578],
+    id: 'fac_south_diablo',
+    name: 'Diablo South Factory',
+    shortName: 'Diab. Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_south_diablo',
+    ring: ['c2', 'h2', 'h3', 'h4', 'c4', 'c3'],
   },
   {
-    id: 'diablo_ridge',
-    name: 'Mt. Eschatus / Diablo Ridge',
-    shortName: 'DIABLO RIDGE',
-    terrain: 'mountain',
-    isImpassable: true,
-    svgPath: 'M 316 504 L 424 504 L 434 642 L 314 646 Z',
-    centroid: [372, 574],
+    id: 'diablo_east',
+    name: 'Hades-Diablo Pass',
+    shortName: 'Hades Pass',
+    terrain: 'wasteland',
+    ring: ['h1', 'e1', 'e2', 'e3', 'h3', 'h2'],
   },
   {
-    id: 'infernus_smelters',
-    name: 'Infernus Smelters',
-    shortName: 'Inf. Smelt',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_infernus_smelters',
-    svgPath: 'M 424 504 L 544 506 L 540 644 L 434 642 Z',
-    centroid: [486, 574],
+    id: 'palidus_ne_pass',
+    name: 'Infernus North Pass',
+    shortName: 'Inf. Pass',
+    terrain: 'wasteland',
+    ring: ['c4', 'h4', 'e5', 'h6', 'h5'],
   },
   {
     id: 'infernus_hive',
     name: 'Infernus Hive',
     shortName: 'INFERNUS',
-    terrain: 'open',
+    terrain: 'wasteland',
     initialStructureId: 'struct_hive_infernus',
-    svgPath: 'M 544 506 L 664 508 L 654 648 L 540 644 Z',
-    centroid: [601, 576],
-  },
-  {
-    id: 'ash_belt_plant',
-    name: 'Ash Belt Manufactorum',
-    shortName: 'Ash Belt',
-    terrain: 'ash_waste',
-    initialStructureId: 'struct_fac_ash_belt_plant',
-    svgPath: 'M 664 508 L 754 510 L 748 652 L 654 648 Z',
-    centroid: [705, 580],
+    ring: ['h5', 'h6', 'h7', 'c5'],
   },
 
-  // ==================== ROW 5: RIVER SKELETUS APPROACHES (5 Areas) ====================
+  // ==================== NE ASH WASTES, CENTRAL ASH WASTES, ACHERON & FAR-NE ====================
   {
-    id: 'tempest_coast',
-    name: 'Tempest Coast Plain',
-    shortName: 'Tempest Pln',
-    terrain: 'open',
-    svgPath: 'M 58 654 L 194 650 L 204 784 L 74 788 Z',
-    centroid: [132, 719],
+    id: 'eumenides_north_coast',
+    name: 'Eumenides North Coast',
+    shortName: 'Eum. Coast',
+    terrain: 'wasteland',
+    ring: ['e0', 'f0', 'r0', 'r1', 'f3', 'f1', 'e1'],
   },
   {
-    id: 'tartarus_approaches',
-    name: 'Tartarus Causeway',
-    shortName: 'Tart. Way',
-    terrain: 'open',
-    svgPath: 'M 194 650 L 344 645 L 348 780 L 204 784 Z',
-    centroid: [272, 715],
+    id: 'far_ne_corner',
+    name: 'Northeast Headland',
+    shortName: 'NE Cape',
+    terrain: 'wasteland',
+    ring: ['r0', 'x0', 'x1', 'r1'],
   },
   {
-    id: 'skeletus_crossing',
-    name: 'Skeletus Ash Corridor',
-    shortName: 'Skel. Ash',
+    id: 'ash_ne_w',
+    name: 'NE Ash Waste Factory',
+    shortName: 'NE Ash Fac',
     terrain: 'ash_waste',
-    svgPath: 'M 344 645 L 486 643 L 482 780 L 348 780 Z',
-    centroid: [415, 712],
+    initialStructureId: 'struct_fac_ne_ash',
+    ring: ['e1', 'f1', 'f2', 'e2'],
   },
   {
-    id: 'skeletus_arsenal',
-    name: 'Skeletus Arsenal',
-    shortName: 'Skel. Ars',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_skeletus_arsenal',
-    svgPath: 'M 486 643 L 620 647 L 616 782 L 482 780 Z',
-    centroid: [551, 713],
+    id: 'ash_ne_c',
+    name: 'NE Ash Waste Center',
+    shortName: 'NE Ash C',
+    terrain: 'ash_waste',
+    ring: ['f1', 'f3', 'f4', 'f2'],
   },
   {
-    id: 'east_ash_plains',
-    name: 'Eastern Badlands',
-    shortName: 'East Plains',
-    terrain: 'open',
-    svgPath: 'M 620 647 L 748 652 L 736 786 L 616 782 Z',
-    centroid: [680, 717],
+    id: 'ash_ne_e',
+    name: 'NE Ash Waste East',
+    shortName: 'NE Ash E',
+    terrain: 'ash_waste',
+    ring: ['f3', 'r1', 'r2', 'f4'],
   },
-
-  // ==================== ROW 6: SOUTHERN STRONGHOLDS — TARTARUS & ACHERON (4 Areas) ====================
   {
-    id: 'tartarus_hive',
-    name: 'Tartarus Hive',
-    shortName: 'TARTARUS',
-    terrain: 'open',
+    id: 'fac_far_ne',
+    name: 'Far-NE Supply Factory',
+    shortName: 'NE Sup Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_far_ne',
     supplyFaction: 'imperial',
-    initialStructureId: 'struct_hive_tartarus',
-    svgPath: 'M 74 788 L 242 783 L 234 934 L 96 926 Z',
-    centroid: [162, 858],
+    ring: ['r1', 'x1', 'x2', 'r2'],
   },
   {
-    id: 'tartarus_manufactorum',
-    name: 'Tartarus Manufactorum',
-    shortName: 'Tart. Fac',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_tartarus_manufactorum',
-    svgPath: 'M 242 783 L 414 780 L 410 940 L 234 934 Z',
-    centroid: [325, 859],
+    id: 'eumenides_south_bank',
+    name: 'Acheron NW Plain',
+    shortName: 'Ach. NW',
+    terrain: 'wasteland',
+    ring: ['e2', 'f2', 'f4', 'f5', 'e4', 'e3'],
   },
   {
-    id: 'acheron_shipyards',
-    name: 'Acheron Shipyards',
-    shortName: 'Ach. Yards',
-    terrain: 'open',
-    initialStructureId: 'struct_fac_acheron_shipyards',
-    svgPath: 'M 414 780 L 578 781 L 572 938 L 410 940 Z',
-    centroid: [494, 860],
+    id: 'ash_central_nw',
+    name: 'Central Ash Waste W',
+    shortName: 'Cent. Ash W',
+    terrain: 'ash_waste',
+    ring: ['h3', 'e3', 'e4', 'e5', 'h4'],
+  },
+  {
+    id: 'ash_central_se',
+    name: 'Central Ash Factory',
+    shortName: 'Cent. Fac',
+    terrain: 'ash_waste',
+    initialStructureId: 'struct_fac_central_ash',
+    ring: ['e4', 'f5', 'e6', 'e5'],
   },
   {
     id: 'acheron_hive',
     name: 'Acheron Hive',
     shortName: 'ACHERON',
-    terrain: 'open',
-    supplyFaction: 'imperial',
+    terrain: 'wasteland',
     initialStructureId: 'struct_hive_acheron',
-    svgPath: 'M 578 781 L 736 786 L 714 928 L 572 938 Z',
-    centroid: [650, 858],
+    ring: ['f4', 'r2', 'r3', 'f5'],
+  },
+  {
+    id: 'acheron_east_plain',
+    name: 'Hemlock North-East',
+    shortName: 'Hem. NE',
+    terrain: 'wasteland',
+    ring: ['r2', 'x2', 'x3', 'r4', 'r3'],
+  },
+  {
+    id: 'acheron_south_plain',
+    name: 'Plutus North Plain',
+    shortName: 'Plutus N',
+    terrain: 'wasteland',
+    ring: ['f5', 'r3', 'r4', 'f6', 'e6'],
+  },
+
+  // ==================== SOUTHWEST & HELSREACH CORRIDOR (WEST OF STYGIES) ====================
+  {
+    id: 'ash_palidus_s',
+    name: 'Palidus South Ash',
+    shortName: 'Pal. Ash S',
+    terrain: 'ash_waste',
+    ring: ['p3', 'c5', 'c6', 'p4'],
+  },
+  {
+    id: 'infernus_south',
+    name: 'Infernus South Plain',
+    shortName: 'Inf. South',
+    terrain: 'wasteland',
+    ring: ['c5', 'h7', 'h8', 'c6'],
+  },
+  {
+    id: 'fac_south_palidus',
+    name: 'Palidus South Factory',
+    shortName: 'Pal. S Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_south_palidus',
+    ring: ['p4', 'c6', 'h8', 'h9', 'c7', 'p5'],
+  },
+  {
+    id: 'styx_east_plain',
+    name: 'Helsreach NW Plain',
+    shortName: 'Hels. NW',
+    terrain: 'wasteland',
+    ring: ['p5', 'c7', 'c8', 'p6'],
+  },
+  {
+    id: 'helsreach_north',
+    name: 'Stygies Lower West',
+    shortName: 'Stygies W',
+    terrain: 'wasteland',
+    ring: ['c7', 'h9', 'c11', 'c8'],
+  },
+  {
+    id: 'helsreach_hive',
+    name: 'Helsreach Hive (Port)',
+    shortName: 'HELSREACH',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_hive_helsreach',
+    supplyFaction: 'imperial',
+    ring: ['c8', 'c11', 'c10', 'c9'],
+  },
+
+  // ==================== CENTRAL SPINE & SOUTH-CENTRAL (EAST OF STYGIES) ====================
+  {
+    id: 'stygies_central_n',
+    name: 'Stygies Central Plain',
+    shortName: 'Stygies C',
+    terrain: 'wasteland',
+    ring: ['h6', 'e5', 'e6', 'e7', 'h7'],
+  },
+  {
+    id: 'stygies_central_mid',
+    name: 'Stygies Mid-East',
+    shortName: 'Stygies M',
+    terrain: 'wasteland',
+    ring: ['h7', 'e7', 'e8', 'h9', 'h8'],
+  },
+  {
+    id: 'stygies_lower_e',
+    name: 'Helsreach East Plain',
+    shortName: 'Hels. East',
+    terrain: 'wasteland',
+    ring: ['h9', 'e8', 'e9', 'c11'],
+  },
+  {
+    id: 'fac_central_east',
+    name: 'Central-East Factory',
+    shortName: 'Cent-E Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_central_east',
+    ring: ['e6', 'f6', 'r5', 'f7', 'e7'],
+  },
+  {
+    id: 'skeletus_west_plain',
+    name: 'Central-South Plain',
+    shortName: 'Cent-S Pln',
+    terrain: 'wasteland',
+    ring: ['e7', 'f7', 'f8', 'e8'],
+  },
+  {
+    id: 'fac_south_central',
+    name: 'South-Central Factory',
+    shortName: 'S-Cent Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_south_central',
+    ring: ['e8', 'f8', 'f9', 'e9'],
+  },
+
+  // ==================== EASTERN & SOUTHEASTERN HEARTLAND (MID-EAST, SE COAST, TARTARUS) ====================
+  {
+    id: 'hemlock_south_e',
+    name: 'Hemlock South-East',
+    shortName: 'Hemlock SE',
+    terrain: 'wasteland',
+    ring: ['f6', 'r4', 'x3', 'x4', 'r5'],
+  },
+  {
+    id: 'east_interior_n',
+    name: 'East Central Plain',
+    shortName: 'East Pln',
+    terrain: 'wasteland',
+    ring: ['f7', 'r5', 'r6', 'f8'],
+  },
+  {
+    id: 'fac_mid_east',
+    name: 'Mid-East Supply Factory',
+    shortName: 'Mid-E Sup',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_mid_east',
+    supplyFaction: 'imperial',
+    ring: ['r5', 'x4', 'x5', 'r6'],
+  },
+  {
+    id: 'skeletus_east_plain',
+    name: 'Skeletus East Plain',
+    shortName: 'Skel. East',
+    terrain: 'wasteland',
+    ring: ['f8', 'r6', 'r7', 'f9'],
+  },
+  {
+    id: 'tartarus_north',
+    name: 'Tartarus North Plain',
+    shortName: 'Tart. N',
+    terrain: 'wasteland',
+    ring: ['r6', 'x5', 'x6', 'r12', 'r11', 'r7'],
+  },
+  {
+    id: 'coastal_jungle',
+    name: 'South Coastal Jungle',
+    shortName: 'S. Jungle',
+    terrain: 'jungle',
+    ring: ['f10', 'r8', 'r9', 'f11'],
+  },
+  {
+    id: 'fac_se_coast_w',
+    name: 'SE Coast Factory West',
+    shortName: 'SE Fac W',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_se_coast_w',
+    ring: ['f9', 'r7', 'r11', 'r8', 'f10'],
+  },
+  {
+    id: 'fac_se_coast_e',
+    name: 'SE Coast Supply Factory',
+    shortName: 'SE Sup Fac',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_fac_se_coast_e',
+    supplyFaction: 'imperial',
+    ring: ['r8', 'r11', 'r10', 'r9'],
+  },
+  {
+    id: 'tartarus_hive',
+    name: 'Tartarus Hive',
+    shortName: 'TARTARUS',
+    terrain: 'wasteland',
+    initialStructureId: 'struct_hive_tartarus',
+    supplyFaction: 'imperial',
+    ring: ['r12', 'x6', 'x7', 'r10', 'r11'],
   },
 ];
 
 /**
- * Undirected edges between playable areas.
- * Edges crossing Rivers Stygies, Diabolus, or Skeletus are explicitly tagged with riverName
- * and exact SVG river segments for visual clarity.
+ * Exact Named Rivers defined as chains of shared planar mesh vertex IDs.
+ * Both adjacency `isRiver` flags AND glowing SVG river polylines derive from this single source of truth.
  */
-const EDGE_SPECS: [string, string, string?, string?][] = [
-  // Row 0 horizontal
-  ['ork_supply_west', 'ork_north_west'],
-  ['ork_north_west', 'ork_supply_central'],
-  ['ork_supply_central', 'ork_north_central'],
-  ['ork_north_central', 'ork_north_east'],
-  ['ork_north_east', 'ork_supply_east'],
-
-  // Row 0 -> Row 1
-  ['ork_supply_west', 'jungle_west'],
-  ['ork_north_west', 'jungle_stygies'],
-  ['ork_supply_central', 'jungle_pass'],
-  ['ork_north_central', 'jungle_central'],
-  ['ork_north_east', 'jungle_diabolus'],
-  ['ork_supply_east', 'jungle_east'],
-
-  // Row 1 horizontal
-  ['jungle_west', 'jungle_stygies'],
-  ['jungle_stygies', 'jungle_pass'],
-  ['jungle_pass', 'jungle_central'],
-  ['jungle_central', 'jungle_diabolus'],
-  ['jungle_diabolus', 'jungle_east'],
-
-  // Row 1 -> Row 2
-  ['jungle_west', 'stygies_works'],
-  ['jungle_stygies', 'stygies_works'],
-  ['jungle_stygies', 'stygies_ford'],
-  ['jungle_pass', 'stygies_ford'],
-  ['jungle_pass', 'mannheim_line'],
-  ['jungle_central', 'mannheim_line'],
-  ['jungle_central', 'diabolus_refinery'],
-  ['jungle_diabolus', 'diabolus_refinery'],
-  ['jungle_diabolus', 'hades_approaches'],
-  ['jungle_east', 'hades_approaches'],
-
-  // Row 2 horizontal
-  ['stygies_works', 'stygies_ford'],
-  ['stygies_ford', 'mannheim_line'],
-  ['mannheim_line', 'diabolus_refinery'],
-  ['diabolus_refinery', 'hades_approaches'],
-
-  // Row 2 -> Row 3 (RIVER STYGIES in West, RIVER DIABOLUS in East!)
-  ['stygies_works', 'helsreach_hive', 'River Stygies', 'M 42 374 L 178 368'],
-  ['stygies_ford', 'helsreach_docks', 'River Stygies', 'M 178 368 L 310 364'],
-  ['mannheim_line', 'palidus_foundry', 'River Diabolus', 'M 418 365 L 452 366'],
-  ['diabolus_refinery', 'palidus_foundry', 'River Diabolus', 'M 452 366 L 534 367'],
-  ['diabolus_refinery', 'hades_hive', 'River Diabolus', 'M 534 367 L 604 368'],
-  ['hades_approaches', 'hades_hive', 'River Diabolus', 'M 604 368 L 656 370'],
-  ['hades_approaches', 'hades_annex', 'River Diabolus', 'M 656 370 L 760 374'],
-
-  // Row 3 horizontal (Palidus Mountains splits West & East!)
-  ['helsreach_hive', 'helsreach_docks'],
-  ['palidus_foundry', 'hades_hive'],
-  ['hades_hive', 'hades_annex'],
-
-  // Row 3 -> Row 4
-  ['helsreach_hive', 'west_ash_wastes'],
-  ['helsreach_docks', 'central_ash_wastes'],
-  ['palidus_foundry', 'infernus_smelters'],
-  ['hades_hive', 'infernus_smelters'],
-  ['hades_hive', 'infernus_hive'],
-  ['hades_annex', 'infernus_hive'],
-  ['hades_annex', 'ash_belt_plant'],
-
-  // Row 4 horizontal (Diablo Ridge splits West & East!)
-  ['west_ash_wastes', 'central_ash_wastes'],
-  ['infernus_smelters', 'infernus_hive'],
-  ['infernus_hive', 'ash_belt_plant'],
-
-  // Row 4 -> Row 5
-  ['west_ash_wastes', 'tempest_coast'],
-  ['central_ash_wastes', 'tempest_coast'],
-  ['central_ash_wastes', 'tartarus_approaches'],
-  ['infernus_smelters', 'skeletus_crossing'],
-  ['infernus_smelters', 'skeletus_arsenal'],
-  ['infernus_hive', 'skeletus_arsenal'],
-  ['infernus_hive', 'east_ash_plains'],
-  ['ash_belt_plant', 'east_ash_plains'],
-
-  // Row 5 horizontal (South of Diablo Ridge, East & West reconnect!)
-  ['tempest_coast', 'tartarus_approaches'],
-  ['tartarus_approaches', 'skeletus_crossing'],
-  ['skeletus_crossing', 'skeletus_arsenal'],
-  ['skeletus_arsenal', 'east_ash_plains'],
-
-  // Row 5 -> Row 6 (RIVER SKELETUS!)
-  ['tempest_coast', 'tartarus_hive', 'River Skeletus', 'M 74 788 L 204 784'],
-  ['tartarus_approaches', 'tartarus_hive', 'River Skeletus', 'M 204 784 L 242 783'],
-  ['tartarus_approaches', 'tartarus_manufactorum', 'River Skeletus', 'M 242 783 L 348 780'],
-  ['skeletus_crossing', 'tartarus_manufactorum', 'River Skeletus', 'M 348 780 L 414 780'],
-  ['skeletus_crossing', 'acheron_shipyards', 'River Skeletus', 'M 414 780 L 482 780'],
-  ['skeletus_arsenal', 'acheron_shipyards', 'River Skeletus', 'M 482 780 L 578 781'],
-  ['skeletus_arsenal', 'acheron_hive', 'River Skeletus', 'M 578 781 L 616 782'],
-  ['east_ash_plains', 'acheron_hive', 'River Skeletus', 'M 616 782 L 736 786'],
-
-  // Row 6 horizontal
-  ['tartarus_hive', 'tartarus_manufactorum'],
-  ['tartarus_manufactorum', 'acheron_shipyards'],
-  ['acheron_shipyards', 'acheron_hive'],
+const RIVER_CHAINS: { name: string; chain: string[]; showLabel?: boolean }[] = [
+  { name: 'Minos', chain: ['j0', 'm1', 'm2', 'm3'], showLabel: true },
+  { name: 'Styx', chain: ['m5', 'b4', 'b5', 'b6'], showLabel: true },
+  { name: 'Diabolus', chain: ['d0', 'd1', 'd2'], showLabel: true },
+  { name: 'Eumenides', chain: ['e0', 'e1', 'f1', 'f3', 'r1', 'r2'], showLabel: true },
+  { name: 'Eumenides', chain: ['e1', 'e2', 'e3', 'e4', 'e5'], showLabel: false },
+  { name: 'Stygies', chain: ['e6', 'e5', 'h6', 'h7', 'h8', 'h9', 'c11'], showLabel: true },
+  { name: 'Plutus', chain: ['e6', 'f6'], showLabel: true },
+  { name: 'Hemlock', chain: ['f6', 'r4', 'x3'], showLabel: true },
+  { name: 'Skeletus', chain: ['r5', 'f7', 'f8', 'f9'], showLabel: true },
+  { name: 'Skeletus', chain: ['r12', 'r11', 'r10'], showLabel: false },
 ];
 
-const neighborMap: Record<string, MapNeighbor[]> = {};
-RAW_AREAS.forEach((a) => {
-  neighborMap[a.id] = [];
+// Build undirected edge-to-river lookup
+const riverEdgeLookup = new Map<string, string>();
+const edgeKey = (a: string, b: string) => `${a}|${b}`;
+
+export const RIVER_SEGMENTS: RiverSegment[] = RIVER_CHAINS.map((rc, idx) => {
+  const pts = rc.chain.map(getRotatedPoint);
+  for (let i = 0; i < rc.chain.length - 1; i++) {
+    const a = rc.chain[i];
+    const b = rc.chain[i + 1];
+    riverEdgeLookup.set(edgeKey(a, b), `River ${rc.name}`);
+    riverEdgeLookup.set(edgeKey(b, a), `River ${rc.name}`);
+  }
+  const midIdx = Math.floor(pts.length / 2);
+  const pPrev = pts[Math.max(0, midIdx - 1)];
+  const pCur = pts[midIdx];
+  const labelPos: [number, number] = [
+    Math.round(((pPrev[0] + pCur[0]) / 2) * 10) / 10,
+    Math.round(((pPrev[1] + pCur[1]) / 2) * 10) / 10,
+  ];
+  return {
+    id: `river_${idx}`,
+    name: rc.name,
+    svgPath: 'M ' + pts.map(([x, y]) => `${x} ${y}`).join(' L '),
+    labelPos,
+    showLabel: Boolean(rc.showLabel),
+  };
 });
 
-export const RIVER_SEGMENTS: RiverSegment[] = [];
+// Build directed edge ownership table -> automatic 100% symmetric planar adjacency & Ork border!
+const directedEdgeOwner = new Map<string, string>();
+const rawZoneById = new Map<string, RawZoneSpec>();
 
-EDGE_SPECS.forEach(([a, b, riverName, svgPath], idx) => {
-  const isRiver = Boolean(riverName);
-  neighborMap[a].push({ to: b, isRiver, riverName });
-  neighborMap[b].push({ to: a, isRiver, riverName });
-  if (isRiver && svgPath && riverName) {
-    RIVER_SEGMENTS.push({
-      id: `river_${idx}`,
-      name: riverName,
-      fromArea: a,
-      toArea: b,
-      svgPath,
+for (const zone of RAW_ZONES) {
+  rawZoneById.set(zone.id, zone);
+  for (let i = 0; i < zone.ring.length; i++) {
+    const a = zone.ring[i];
+    const b = zone.ring[(i + 1) % zone.ring.length];
+    directedEdgeOwner.set(edgeKey(a, b), zone.id);
+  }
+}
+
+const neighborMap: Record<string, Map<string, string | undefined>> = {};
+for (const zone of RAW_ZONES) {
+  neighborMap[zone.id] = new Map();
+}
+
+export const ORK_BORDER_SEGMENTS: OrkBorderSegment[] = [];
+
+for (const [key, z1] of directedEdgeOwner.entries()) {
+  const [a, b] = key.split('|');
+  const z2 = directedEdgeOwner.get(edgeKey(b, a));
+  if (!z2 || z1 === z2) continue;
+
+  const rName = riverEdgeLookup.get(key);
+  const existing = neighborMap[z1].get(z2);
+  if (!neighborMap[z1].has(z2) || (rName && !existing)) {
+    neighborMap[z1].set(z2, rName);
+  }
+
+  // Record continuous dashed Ork Territory border edge once
+  const spec1 = rawZoneById.get(z1)!;
+  const spec2 = rawZoneById.get(z2)!;
+  if (spec1.isOrkTerritory && !spec2.isOrkTerritory && !spec2.isImpassable) {
+    const [x1, y1] = getRotatedPoint(a);
+    const [x2, y2] = getRotatedPoint(b);
+    ORK_BORDER_SEGMENTS.push({
+      id: `ork_bdr_${a}_${b}`,
+      x1,
+      y1,
+      x2,
+      y2,
     });
   }
-});
+}
 
-export const MAP_AREAS: MapAreaDef[] = RAW_AREAS.map((area) => ({
-  ...area,
-  neighbors: neighborMap[area.id],
-}));
+export const MAP_AREAS: MapAreaDef[] = RAW_ZONES.map((zone) => {
+  const pts = zone.ring.map(getRotatedPoint);
+  const svgPath = 'M ' + pts.map(([x, y]) => `${x} ${y}`).join(' L ') + ' Z';
+  const centroid = computePolygonCentroid(pts);
+  const neighbors: MapNeighbor[] = Array.from(neighborMap[zone.id].entries()).map(
+    ([to, riverName]) => ({
+      to,
+      isRiver: Boolean(riverName),
+      riverName,
+    })
+  );
+
+  return {
+    id: zone.id,
+    name: zone.name,
+    shortName: zone.shortName,
+    terrain: zone.terrain,
+    isImpassable: zone.isImpassable,
+    isOrkTerritory: zone.isOrkTerritory,
+    isBorderArea: zone.isBorderArea,
+    supplyFaction: zone.supplyFaction,
+    initialStructureId: zone.initialStructureId,
+    neighbors,
+    svgPath,
+    centroid,
+  };
+});
 
 export const AREA_BY_ID: Record<string, MapAreaDef> = Object.fromEntries(
   MAP_AREAS.map((a) => [a.id, a])
@@ -530,6 +863,8 @@ export const ORK_SUPPLY_AREA_IDS = MAP_AREAS.filter((a) => a.supplyFaction === '
 
 export const ORK_TERRITORY_AREA_IDS = MAP_AREAS.filter((a) => a.isOrkTerritory).map((a) => a.id);
 
+export const IMPERIAL_BORDER_AREA_IDS = MAP_AREAS.filter((a) => a.isBorderArea).map((a) => a.id);
+
 export function areAdjacent(areaA: string, areaB: string): boolean {
   const def = AREA_BY_ID[areaA];
   if (!def) return false;
@@ -543,4 +878,4 @@ export function isRiverBetween(areaA: string, areaB: string): boolean {
   return Boolean(edge?.isRiver);
 }
 
-export const MAP_VIEWBOX = { width: 800, height: 970 };
+export const MAP_VIEWBOX = { width: 1000, height: 1000 };
