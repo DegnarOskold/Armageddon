@@ -95,8 +95,8 @@ export const TUTORIAL_SCENARIOS: TutorialScenarioDef[] = [
         id: 'step_stack_3',
         title: 'Form a Full 3-Counter Garrison at Helsreach',
         instruction:
-          'Now tap Stygies Lower West, select 1st Imperial Guard, and march them into Helsreach Hive to build a maximum 3-counter stack (Hives & Fortifications do not count against the limit of 3!).',
-        hint: 'Tap Stygies Lower West → select 1st Imperial Guard → tap Helsreach Hive.',
+          'Now tap Helsreach North Bank, select 1st Imperial Guard, and march them into Helsreach Hive to build a maximum 3-counter stack (Hives & Fortifications do not count against the limit of 3!).',
+        hint: 'Tap Helsreach North Bank → select 1st Imperial Guard → tap Helsreach Hive.',
         focusAreaIds: ['helsreach_north', 'helsreach_hive'],
         checkCompleted: (s) => s.counters['imp_guard_1'].location === 'helsreach_hive',
       },
@@ -117,36 +117,36 @@ export const TUTORIAL_SCENARIOS: TutorialScenarioDef[] = [
       const state = makeBaseTutorialState('tut_combat');
       state.currentPhase = 'combat';
       state.revealedCards.action_1 = 'imp_breakthrough';
-      state.counters['imp_tank_1'].location = 'infernus_south'; // 8-5-2 (same bank as Infernus — no river!)
-      state.counters['imp_assault_1'].location = 'stygies_central_n'; // 4-3-2 (across Stygies, negated by infernus_south!)
-      state.counters['ork_goff_boyz_1'].location = 'infernus_hive'; // 4-3-1
-      state.counters['struct_hive_infernus'].flipped = true; // ruined so Orks occupy it
+      state.counters['imp_tank_1'].location = 'infernus_sw'; // 8-5-2 (same bank as Palidus South Factory — no river!)
+      state.counters['imp_assault_1'].location = 'stygies_central_mid'; // 4-3-2 (across River Stygies, negated by infernus_sw!)
+      state.counters['ork_goff_boyz_1'].location = 'fac_south_palidus'; // 4-3-1
+      state.counters['struct_fac_south_palidus'].flipped = true; // ruined so Orks occupy it
       return state;
     },
     steps: [
       {
         id: 'step_combined_attack',
-        title: 'Launch a Combined Arms Assault on Infernus',
+        title: 'Launch a Combined Arms Assault on Palidus South Factory',
         instruction:
-          'Tap Infernus Hive (occupied by Goff Boyz), select BOTH Infernus South Plain (1st Tank Div, 8 ATK) and Stygies Central Plain (1st Assault Corps, 4 ATK) to reach 4:1 odds with ZERO river penalty, then tap Roll Combat!',
-        hint: 'Tap Infernus Hive → toggle both Imperial stacks → tap Roll Combat.',
-        focusAreaIds: ['infernus_hive', 'infernus_south', 'stygies_central_n'],
-        checkCompleted: (s) => s.attackedAreasThisPhase.includes('infernus_hive'),
+          'Tap Palidus South Factory (occupied by Goff Boyz), select BOTH Infernus SW Plain (1st Tank Div, 8 ATK) and Stygies Mid-East (1st Assault Corps, 4 ATK) to reach 4:1 odds with ZERO river penalty, then tap Roll Combat!',
+        hint: 'Tap Palidus South Factory → toggle both Imperial stacks → tap Roll Combat.',
+        focusAreaIds: ['fac_south_palidus', 'infernus_sw', 'stygies_central_mid'],
+        checkCompleted: (s) => s.attackedAreasThisPhase.includes('fac_south_palidus'),
       },
       {
         id: 'step_resolve_advance',
         title: 'Exploit the Breach',
         instruction:
-          'Resolve any combat follow-up (Advance Move 2+ Tanks into Infernus if cleared, or tap End Phase if defenders held).',
-        hint: 'Use the Advance prompt if Infernus was cleared, or tap End Phase to finish.',
-        focusAreaIds: ['infernus_hive'],
+          'Resolve any combat follow-up (Advance Move 2+ Tanks into Palidus South Factory if cleared, or tap End Phase if defenders held).',
+        hint: 'Use the Advance prompt if Palidus South Factory was cleared, or tap End Phase to finish.',
+        focusAreaIds: ['fac_south_palidus'],
         checkCompleted: (s) =>
-          s.attackedAreasThisPhase.includes('infernus_hive') &&
+          s.attackedAreasThisPhase.includes('fac_south_palidus') &&
           !s.pendingAdvance &&
           s.pendingCasualties.length === 0 &&
           s.pendingRetreats.length === 0 &&
-          (s.counters['imp_tank_1'].location === 'infernus_hive' ||
-            s.counters['imp_assault_1'].location === 'infernus_hive' ||
+          (s.counters['imp_tank_1'].location === 'fac_south_palidus' ||
+            s.counters['imp_assault_1'].location === 'fac_south_palidus' ||
             s.currentPhase !== 'combat'),
       },
     ],
@@ -161,7 +161,7 @@ export const TUTORIAL_SCENARIOS: TutorialScenarioDef[] = [
     duration: '3 min',
     mechanics: ['Supply Lines', 'Out-of-Supply Saves', 'Fortification ×2', 'Yarrick No-Retreat'],
     briefing:
-      'Ork raiders have cut all approaches to Hades Hive along Mount Diablo and River Eumenides! Units Out of Supply at segment end are destroyed unless saved by a Hive or Fortification. Play Imperial Resolve and break the blockade!',
+      'Ork raiders have cut all approaches to Hades Hive along Mount Diablo and River Eumendies! Units Out of Supply at segment end are destroyed unless saved by a Hive or Fortification. Play Imperial Resolve and break the blockade!',
     createInitialState: () => {
       const state = makeBaseTutorialState('tut_supply_yarrick');
       state.currentPhase = 'combat';
@@ -175,7 +175,7 @@ export const TUTORIAL_SCENARIOS: TutorialScenarioDef[] = [
       // Orks blocking all 3 approaches to Hades!
       state.counters['ork_goff_gretchin_1'].location = 'diablo_east'; // 1-2-1
       state.counters['ork_goff_gretchin_2'].location = 'hades_west'; // 1-1-1
-      state.counters['ork_goff_gretchin_3'].location = 'eumenides_north_coast'; // 1-1-1
+      state.counters['ork_goff_gretchin_3'].location = 'eum_coast_1'; // 1-1-1
       // Relief force at Diablo South Factory ready to smash through Hades-Diablo Pass!
       state.counters['imp_tank_2'].location = 'fac_south_diablo'; // 7-4-2
       state.counters['imp_guard_2'].location = 'fac_south_diablo'; // 3-4-1

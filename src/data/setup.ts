@@ -83,13 +83,13 @@ export const HISTORICAL_IMPERIAL_PLACEMENT: Record<string, string> = {
 
 /**
  * Authentic 1992 Ork Starting Deployment (all 58 Ork counters accounted for):
- * - 43 frontline Ork counters (42 normal + Ghazghkull) deployed legally (<= 3 per area,
- *   strict tribe separation) across all 14 Ork Territory zones (6 Jungle Supply + 8 Wasteland Staging).
- * - Remaining 15 Ork counters (4 Evil Sunz, 4 Goffs, 7 Bad Moons) stage in Northern Ork Reserve ('pool')
+ * - 37 frontline Ork counters (36 normal + Ghazghkull) deployed legally (<= 3 per area,
+ *   strict tribe separation) across all 12 Ork Territory zones (6 Jungle Supply + 6 Wasteland Staging).
+ * - Remaining 21 Ork counters (7 Bad Moons, 7 Goffs, 7 Evil Sunz) stage in Northern Ork Reserve ('pool')
  *   and pour onto the 6 Equatorial Jungle Ork Supply Areas as vanguard stacks advance!
  */
 export const HISTORICAL_ORK_PLACEMENT: Record<string, string> = {
-  // --- BAD MOONS (Right Flank / Original NW — 12 frontline in 4 zones, drives toward Diablo & Hades) ---
+  // --- BAD MOONS (Right Flank / Original NW — 12 frontline in 4 zones, drives across Chaeron toward Diablo & Hades) ---
   ork_moons_gargant_1: 'ork_w2',
   ork_moons_nobz_1: 'ork_w2',
   ork_moons_heavy_1: 'ork_w2',
@@ -106,19 +106,15 @@ export const HISTORICAL_ORK_PLACEMENT: Record<string, string> = {
   ork_moons_bw_3: 'ork_j2',
   ork_moons_madboyz_1: 'ork_j2',
 
-  // --- GOFFS + GHAZGHKULL (Center / Original Mid-West — 15 frontline + Ghazghkull in 5 zones, drives past Palidus to Infernus & Hades) ---
-  ork_ghazghkull: 'ork_w4',
-  ork_goff_gargant_1: 'ork_w4',
-  ork_goff_nobz_1: 'ork_w4',
-  ork_goff_heavy_1: 'ork_w4',
+  // --- GOFFS + GHAZGHKULL (Center / Original Mid-West — 12 frontline + Ghazghkull in 4 zones, drives past Palidus) ---
+  ork_ghazghkull: 'ork_w3',
+  ork_goff_gargant_1: 'ork_w3',
+  ork_goff_nobz_1: 'ork_w3',
+  ork_goff_heavy_1: 'ork_w3',
 
-  ork_goff_gargant_2: 'ork_w4b',
-  ork_goff_nobz_2: 'ork_w4b',
-  ork_goff_bw_1: 'ork_w4b',
-
-  ork_goff_heavy_2: 'ork_w3',
-  ork_goff_heavy_3: 'ork_w3',
-  ork_goff_dread_1: 'ork_w3',
+  ork_goff_gargant_2: 'ork_w4',
+  ork_goff_nobz_2: 'ork_w4',
+  ork_goff_bw_1: 'ork_w4',
 
   ork_goff_boyz_1: 'ork_j3',
   ork_goff_bw_2: 'ork_j3',
@@ -128,7 +124,7 @@ export const HISTORICAL_ORK_PLACEMENT: Record<string, string> = {
   ork_goff_boyz_3: 'ork_j4',
   ork_goff_buggy_1: 'ork_j4',
 
-  // --- EVIL SUNZ (Left Flank / Original SW — 15 frontline in 5 zones, drives across Styx toward Helsreach & Tartarus) ---
+  // --- EVIL SUNZ (Left Flank / Original SW — 12 frontline in 4 zones, drives across Styx toward Helsreach & Tartarus) ---
   ork_sunz_gargant_1: 'ork_w5',
   ork_sunz_nobz_1: 'ork_w5',
   ork_sunz_bw_1: 'ork_w5',
@@ -136,10 +132,6 @@ export const HISTORICAL_ORK_PLACEMENT: Record<string, string> = {
   ork_sunz_bw_2: 'ork_w6',
   ork_sunz_bike_1: 'ork_w6',
   ork_sunz_bike_2: 'ork_w6',
-
-  ork_sunz_nobz_2: 'ork_w7',
-  ork_sunz_bw_3: 'ork_w7',
-  ork_sunz_bike_3: 'ork_w7',
 
   ork_sunz_heavy_1: 'ork_j5',
   ork_sunz_bw_4: 'ork_j5',

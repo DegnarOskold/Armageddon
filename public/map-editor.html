@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <title>Battle for Armageddon (1992) — Interactive Planar Map Editor</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --panel: #161b26;
+      --panel2: #1e2534;
+      --border: #2d3748;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: 1fr 330px;
+      height: 100vh;
+      width: 100vw;
+    }
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #0b0e14;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin-right: 4px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .toolbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    button, .btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    button:hover { background: #283246; border-color: #475569; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fde68a;
+    }
+    button.primary {
+      background: #d97706;
+      border-color: #f59e0b;
+      color: #fff;
+    }
+    button.primary:hover { background: #b45309; }
+    button.success {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
+    }
+    button.success:hover { background: #166534; }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+    button.cyan-active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: #bae6fd;
+    }
+    .kbd {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .slider-group input[type="range"] { width: 76px; accent-color: var(--accent); }
+
+    /* Main Workspace Canvas */
+    .canvas-wrap {
+      position: relative;
+      overflow: hidden;
+      background: #090c11;
+      background-image: radial-gradient(circle at 1px 1px, #1e293b 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .canvas-wrap.drag-over::after {
+      content: "Drop armageddon.jpg here (stays 100% local in your browser)";
+      position: absolute;
+      inset: 16px;
+      border: 3px dashed var(--accent);
+      border-radius: 14px;
+      background: rgba(15, 18, 25, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fde68a;
+      z-index: 30;
+      pointer-events: none;
+    }
+    svg#mapSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .sub-palette {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(15, 18, 25, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      z-index: 15;
+      backdrop-filter: blur(6px);
+    }
+    .sub-palette.hidden { display: none; }
+    .sub-palette label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .sub-palette input, .sub-palette select {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+    .zoom-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      background: rgba(15, 18, 25, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      z-index: 12;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .toast {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fef3c7;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 25;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Right Inspector Sidebar */
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field input[type="text"], .field input[type="number"], .field select, .field textarea {
+      background: #0f141e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-size: 12px;
+      width: 100%;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 0;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .checkbox-row input { accent-color: var(--accent); }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #0f141e;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.river { border-color: var(--cyan); color: #7dd3fc; }
+    .marker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 5px;
+      background: #0f141e;
+      border: 1px solid var(--border);
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+    .marker-item:hover { border-color: var(--accent); }
+    .marker-item .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; cursor: pointer; }
+
+    /* Bottom Status / Checklist Bar */
+    .statusbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      background: #0b0e14;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .stat-badge.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .stat-badge.warn { border-color: rgba(245, 158, 11, 0.7); color: #fde68a; }
+    .stat-badge.err { border-color: rgba(239, 68, 68, 0.8); color: #fca5a5; }
+    .help-text { color: var(--muted); font-size: 11px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <span class="brand">⚔ ARMAGEDDON 1992 — MAP EDITOR</span>
+      <button class="primary" id="btnLoadImg" title="Load your local armageddon.jpg scan underneath the mesh (never uploaded)">
+        🖼 Load armageddon.jpg
+      </button>
+      <input type="file" id="fileImg" accept="image/*" style="display:none" />
+      <button id="btnImportJson" title="Import a previously exported mapData.json">📂 Import JSON</button>
+      <input type="file" id="fileJson" accept=".json,application/json" style="display:none" />
+      <button class="success" id="btnExportJson" title="Download armageddon-1992-map.json to send back to the game">⬇ Export JSON</button>
+      <button id="btnCopyJson" title="Copy JSON to clipboard">📋 Copy JSON</button>
+      <div class="sep"></div>
+      <button id="btnUndo" title="Undo (Ctrl/Cmd+Z)">↩ Undo</button>
+      <button id="btnRedo" title="Redo (Ctrl/Cmd+Shift+Z)">↪ Redo</button>
+      <button class="danger" id="btnResetBaseline" title="Discard local draft and reload canonical baseline">↺ Reset Baseline</button>
+      <div style="flex:1"></div>
+      <button id="btnToggleAdj" title="Show Adjacency / Continuance Graph (A)">🔗 Adjacency <span class="kbd">A</span></button>
+      <button id="btnToggleRotate" title="Preview 90° Clockwise Portrait Rotation (9)">📱 90° Portrait <span class="kbd">9</span></button>
+      <a href="./" style="text-decoration:none"><button title="Return to Battle for Armageddon game">🎮 Play Game</button></a>
+    </div>
+
+    <!-- TOOL PALETTE BAR -->
+    <div class="toolbar">
+      <button id="toolSelect" class="active" title="Select zone or drag shared vertices (V)">✋ Select / Drag <span class="kbd">V</span></button>
+      <button id="toolVertex" title="Click any edge to insert a shared bend vertex; Alt+Click vertex to delete (+)">✚ Insert/Del Vertex <span class="kbd">+</span></button>
+      <button id="toolRiver" title="Click any zone edge to add or remove a River marker (R)">🌊 River Brush <span class="kbd">R</span></button>
+      <button id="toolPaint" title="Click any zone to add/remove Jungle, Ash Waste, Mountain, Supply, Ork Territory, Hive/Factory (P)">🎨 Paint Features <span class="kbd">P</span></button>
+      <button id="toolMarker" title="Click anywhere on the map to add or remove custom feature markers/notes (K)">📍 Custom Marker <span class="kbd">K</span></button>
+      <button id="toolSplit" title="Click 2 perimeter vertices of a zone to split it in two (S)">✂ Split Zone <span class="kbd">S</span></button>
+      <button id="toolDraw" title="Click vertices clockwise to draw a brand-new zone (D)">✏ Draw Zone <span class="kbd">D</span></button>
+      <button id="toolMerge" title="Click 2 adjacent zones to merge them into one (M)">🧩 Merge Zones <span class="kbd">M</span></button>
+      <div class="sep"></div>
+      <span class="slider-group">Scan <input type="range" id="rngImgOpacity" min="0" max="100" value="78" /> <span id="lblImgOpacity">78%</span></span>
+      <span class="slider-group">Fill <input type="range" id="rngFillOpacity" min="0" max="80" value="28" /> <span id="lblFillOpacity">28%</span></span>
+      <label class="checkbox-row" style="margin:0 4px;font-size:11px;color:var(--muted)">
+        <input type="checkbox" id="chkLabels" checked /> Labels
+      </label>
+      <label class="checkbox-row" style="margin:0 4px;font-size:11px;color:var(--muted)">
+        <input type="checkbox" id="chkVertices" checked /> Vertices
+      </label>
+    </div>
+
+    <!-- MAIN SVG WORKSPACE -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <!-- Context Sub-Palette (River Brush / Paint Features / Marker / Draw / Split) -->
+      <div class="sub-palette hidden" id="subPalette"></div>
+
+      <svg id="mapSvg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="ashDots" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="5" r="1.4" fill="rgba(226,232,240,0.28)" />
+            <circle cx="11" cy="11" r="1.1" fill="rgba(148,163,184,0.28)" />
+          </pattern>
+          <pattern id="jungleHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(34,197,94,0.38)" stroke-width="2.5" />
+          </pattern>
+          <pattern id="mtnHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(239,68,68,0.45)" stroke-width="2.5" />
+          </pattern>
+        </defs>
+        <g id="viewportGroup">
+          <g id="rotGroup">
+            <!-- Reference Scan Underlay (100% local data URL) -->
+            <g id="underlayLayer"></g>
+            <!-- Zone Polygons -->
+            <g id="zonesLayer"></g>
+            <!-- Ork Dashed Border -->
+            <g id="orkBorderLayer" pointer-events="none"></g>
+            <!-- River Edges -->
+            <g id="riversLayer"></g>
+            <!-- Interactive Edge Hit Targets (for River Brush / Insert Vertex) -->
+            <g id="edgeHitLayer"></g>
+            <!-- Adjacency / Continuance Graph Overlay -->
+            <g id="adjacencyLayer" pointer-events="none"></g>
+            <!-- Zone Labels & Feature Badges -->
+            <g id="labelsLayer" pointer-events="none"></g>
+            <!-- Custom User Markers -->
+            <g id="markersLayer"></g>
+            <!-- Active Tool Preview (Draw/Split) -->
+            <g id="previewLayer" pointer-events="none"></g>
+            <!-- Shared Vertex Handles -->
+            <g id="verticesLayer"></g>
+          </g>
+        </g>
+      </svg>
+
+      <div class="zoom-hud">
+        <button id="btnZoomOut" style="padding:2px 6px">−</button>
+        <span id="lblZoom">100%</span>
+        <button id="btnZoomIn" style="padding:2px 6px">+</button>
+        <button id="btnZoomReset" style="padding:2px 6px">Fit</button>
+        <span id="lblCoords" style="margin-left:6px;font-family:ui-monospace,monospace">u: —, v: —</span>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- RIGHT INSPECTOR SIDEBAR -->
+    <div class="sidebar">
+      <!-- Quick Guide / Underlay Calibration -->
+      <div class="card">
+        <h3>
+          <span>Reference Scan & Frame</span>
+          <button id="btnToggleFrame" style="padding:2px 6px;font-size:10px">Calibrate</button>
+        </h3>
+        <div class="help-text" id="imgStatusText">
+          Drop <strong>armageddon.jpg</strong> onto the map or click <em>Load armageddon.jpg</em>. It stays 100% local in your browser and auto-aligns to frame [0, 90, 1904, 1970].
+        </div>
+        <div id="frameControls" style="display:none;margin-top:8px">
+          <div class="field-row">
+            <div class="field"><label>Left (px)</label><input type="number" id="frmLeft" /></div>
+            <div class="field"><label>Top (px)</label><input type="number" id="frmTop" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Right (px)</label><input type="number" id="frmRight" /></div>
+            <div class="field"><label>Bottom (px)</label><input type="number" id="frmBottom" /></div>
+          </div>
+          <button id="btnApplyFrame" style="width:100%">Apply Crop Frame</button>
+        </div>
+      </div>
+
+      <!-- Zone Inspector -->
+      <div class="card" id="zoneInspectorCard">
+        <h3>
+          <span>Zone Inspector</span>
+          <button class="danger" id="btnDeleteZone" style="padding:2px 7px;font-size:10px;display:none">🗑 Delete</button>
+        </h3>
+        <div id="noZoneHint" class="help-text">
+          Click any zone on the map to edit its name, terrain (Wasteland, Ash Waste, Jungle, Mountain), supply marker, Ork Territory flag, or Hive/Factory structure.
+        </div>
+        <div id="zoneForm" style="display:none">
+          <div class="field-row">
+            <div class="field"><label>Zone ID</label><input type="text" id="zId" /></div>
+            <div class="field"><label>Short Label</label><input type="text" id="zShort" /></div>
+          </div>
+          <div class="field"><label>Full Name</label><input type="text" id="zName" /></div>
+          <div class="field-row">
+            <div class="field">
+              <label>Terrain</label>
+              <select id="zTerrain">
+                <option value="wasteland">Wasteland</option>
+                <option value="ash_waste">Ash Waste</option>
+                <option value="jungle">Jungle</option>
+                <option value="mountain">Mountain (Impassable)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Supply Marker</label>
+              <select id="zSupply">
+                <option value="">None</option>
+                <option value="ork">Ork Supply</option>
+                <option value="imperial">Imperial Supply</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Structure (Hive / Factory)</label>
+            <select id="zStructure">
+              <option value="">None</option>
+              <optgroup label="Imperial Hives (5)">
+                <option value="struct_hive_hades">Hades Hive</option>
+                <option value="struct_hive_infernus">Infernus Hive</option>
+                <option value="struct_hive_acheron">Acheron Hive</option>
+                <option value="struct_hive_helsreach">Helsreach Hive</option>
+                <option value="struct_hive_tartarus">Tartarus Hive</option>
+              </optgroup>
+              <optgroup label="Imperial Factories (10)">
+                <option value="struct_fac_ne_ash">NE Ash Waste Factory</option>
+                <option value="struct_fac_far_ne">Far-NE Supply Factory</option>
+                <option value="struct_fac_south_diablo">Diablo South Factory</option>
+                <option value="struct_fac_central_ash">Central Ash Factory</option>
+                <option value="struct_fac_central_east">Central-East Factory</option>
+                <option value="struct_fac_mid_east">Mid-East Supply Factory</option>
+                <option value="struct_fac_south_palidus">Palidus South Factory</option>
+                <option value="struct_fac_south_central">South-Central Factory</option>
+                <option value="struct_fac_se_coast_w">SE Coast Factory W</option>
+                <option value="struct_fac_se_coast_e">SE Coast Supply Factory E</option>
+              </optgroup>
+            </select>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="zOrkTerr" /> Ork Territory (Dashed Border)</label>
+          <label class="checkbox-row"><input type="checkbox" id="zBorder" /> Imperial Starting Border Area</label>
+          <label class="checkbox-row"><input type="checkbox" id="zImpassable" /> Impassable (Mountains)</label>
+          <div class="field" style="margin-top:6px">
+            <label>Computed Neighbors / Continuance (<span id="zNeighborCount">0</span>)</label>
+            <div class="pill-list" id="zNeighbors"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Markers List -->
+      <div class="card">
+        <h3>
+          <span>Custom Feature Markers (<span id="markerCount">0</span>)</span>
+          <button id="btnAddMarkerMode" style="padding:2px 6px;font-size:10px">+ Place</button>
+        </h3>
+        <div id="markersList" class="help-text">
+          Use <strong>Custom Marker (K)</strong> to pin any extra river, jungle, mountain, or note directly onto the board, or delete any marker with ✕.
+        </div>
+      </div>
+
+      <!-- Controls Reference -->
+      <div class="card">
+        <h3>Quick Controls</h3>
+        <div class="help-text">
+          • <strong>Wheel</strong>: Zoom in/out at cursor<br/>
+          • <strong>Right-drag / Space+drag</strong>: Pan canvas<br/>
+          • <strong>Select (V)</strong>: Drag shared cyan vertices smoothly<br/>
+          • <strong>Vertex (+)</strong>: Click edge to add bend; <strong>Alt+Click</strong> vertex to remove<br/>
+          • <strong>River (R)</strong>: Click edge to add/remove named river<br/>
+          • <strong>Paint (P)</strong>: One-click add/remove Jungle, Ash, Supply, Structures<br/>
+          • <strong>Export JSON</strong> when done & attach the downloaded file in chat!
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM LIVE INTEGRITY CHECKLIST -->
+    <div class="statusbar" id="statusBar"></div>
+  </div>
+
+  <script>
+    (() => {
+      const DRAFT_KEY = 'armageddon92_map_editor_draft_v2';
+      const KNOWN_RIVERS = [
+        'Chaeron', 'Minos', 'Styx', 'Diabolus', 'Eumendies',
+        'Stygies', 'Infernus', 'Helsreach', 'Plutus', 'Hemlock', 'Skeletus'
+      ];
+      const STRUCTURE_SHORT = {
+        struct_hive_hades: 'HIVE: HADES',
+        struct_hive_infernus: 'HIVE: INFERNUS',
+        struct_hive_acheron: 'HIVE: ACHERON',
+        struct_hive_helsreach: 'HIVE: HELSREACH',
+        struct_hive_tartarus: 'HIVE: TARTARUS',
+        struct_fac_ne_ash: 'FAC: NE ASH',
+        struct_fac_far_ne: 'FAC: FAR-NE',
+        struct_fac_south_diablo: 'FAC: DIABLO S',
+        struct_fac_central_ash: 'FAC: CENT ASH',
+        struct_fac_central_east: 'FAC: CENT-E',
+        struct_fac_mid_east: 'FAC: MID-E',
+        struct_fac_south_palidus: 'FAC: PALIDUS S',
+        struct_fac_south_central: 'FAC: S-CENT',
+        struct_fac_se_coast_w: 'FAC: SE W',
+        struct_fac_se_coast_e: 'FAC: SE E',
+      };
+      const MARKER_TYPES = [
+        { id: 'river', label: '🌊 River', color: '#38bdf8' },
+        { id: 'jungle', label: '🌴 Jungle', color: '#22c55e' },
+        { id: 'ash_waste', label: '🌋 Ash Waste', color: '#94a3b8' },
+        { id: 'mountain', label: '⛰ Mountain', color: '#ef4444' },
+        { id: 'hive', label: '🏰 Hive', color: '#f59e0b' },
+        { id: 'factory', label: '⚙ Factory', color: '#fbbf24' },
+        { id: 'ork_supply', label: '☠ Ork Supply', color: '#4ade80' },
+        { id: 'imp_supply', label: '🦅 Imp Supply', color: '#60a5fa' },
+        { id: 'note', label: '📌 Note / Fix', color: '#c084fc' },
+      ];
+
+      let mapData = null;
+      let baselineData = null;
+      let undoStack = [];
+      let redoStack = [];
+
+      // UI State
+      let tool = 'select'; // select | vertex | river | paint | marker | split | draw | merge
+      let selectedZoneId = null;
+      let selectedMarkerId = null;
+      let showAdjacency = false;
+      let rotate90 = false;
+      let imgDataUrl = null;
+      let imgNaturalW = 2000;
+      let imgNaturalH = 1970;
+      let imgOpacity = 0.78;
+      let fillOpacity = 0.28;
+      let showLabels = true;
+      let showVertices = true;
+
+      // Active Sub-Tool Options
+      let activeRiverName = 'Stygies';
+      let riverEraseMode = false;
+      let activePaintAction = 'jungle';
+      let activePaintStructure = 'struct_fac_ne_ash';
+      let activeMarkerType = 'jungle';
+      let activeMarkerLabel = '';
+
+      // Transient Multi-Click Tool State
+      let splitFirstVert = null;
+      let drawVerts = [];
+      let mergeFirstZoneId = null;
+
+      // Viewport Pan & Zoom (in SVG coordinates)
+      let zoom = 1;
+      let panX = 0;
+      let panY = 0;
+      let isPanning = false;
+      let panStart = { x: 0, y: 0, origX: 0, origY: 0 };
+      let spaceDown = false;
+      let draggingVertexId = null;
+      let dragDirty = false;
+
+      // DOM elements
+      const svg = document.getElementById('mapSvg');
+      const viewportGroup = document.getElementById('viewportGroup');
+      const rotGroup = document.getElementById('rotGroup');
+      const underlayLayer = document.getElementById('underlayLayer');
+      const zonesLayer = document.getElementById('zonesLayer');
+      const orkBorderLayer = document.getElementById('orkBorderLayer');
+      const riversLayer = document.getElementById('riversLayer');
+      const edgeHitLayer = document.getElementById('edgeHitLayer');
+      const adjacencyLayer = document.getElementById('adjacencyLayer');
+      const labelsLayer = document.getElementById('labelsLayer');
+      const markersLayer = document.getElementById('markersLayer');
+      const previewLayer = document.getElementById('previewLayer');
+      const verticesLayer = document.getElementById('verticesLayer');
+      const subPalette = document.getElementById('subPalette');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function pushUndo() {
+        undoStack.push(deepClone(mapData));
+        if (undoStack.length > 60) undoStack.shift();
+        redoStack = [];
+        updateUndoButtons();
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(mapData));
+        } catch (e) {}
+      }
+
+      function updateUndoButtons() {
+        document.getElementById('btnUndo').disabled = undoStack.length === 0;
+        document.getElementById('btnRedo').disabled = redoStack.length === 0;
+      }
+
+      function edgeIdUndirected(a, b) {
+        return a < b ? `${a}|${b}` : `${b}|${a}`;
+      }
+
+      function signedArea(ring) {
+        let a = 0;
+        for (let i = 0; i < ring.length; i++) {
+          const p1 = mapData.vertices[ring[i]];
+          const p2 = mapData.vertices[ring[(i + 1) % ring.length]];
+          if (!p1 || !p2) continue;
+          a += p1[0] * p2[1] - p2[0] * p1[1];
+        }
+        return a * 0.5;
+      }
+
+      function ensureClockwise(ring) {
+        // In screen coordinates (y downward), clockwise has positive signedArea
+        if (signedArea(ring) < 0) ring.reverse();
+        return ring;
+      }
+
+      function centroidOf(ring) {
+        let area = 0, cx = 0, cy = 0;
+        for (let i = 0; i < ring.length; i++) {
+          const p1 = mapData.vertices[ring[i]];
+          const p2 = mapData.vertices[ring[(i + 1) % ring.length]];
+          if (!p1 || !p2) continue;
+          const cross = p1[0] * p2[1] - p2[0] * p1[1];
+          area += cross;
+          cx += (p1[0] + p2[0]) * cross;
+          cy += (p1[1] + p2[1]) * cross;
+        }
+        area *= 0.5;
+        if (Math.abs(area) < 1e-3) {
+          let sx = 0, sy = 0;
+          ring.forEach(k => { sx += mapData.vertices[k][0]; sy += mapData.vertices[k][1]; });
+          return [sx / ring.length, sy / ring.length];
+        }
+        return [cx / (6 * area), cy / (6 * area)];
+      }
+
+      function computeTopology() {
+        const directed = new Map();
+        const zoneById = new Map();
+        const riverMap = new Map();
+        for (const re of mapData.riverEdges) {
+          riverMap.set(edgeIdUndirected(re.a, re.b), re.name);
+        }
+        for (const z of mapData.zones) {
+          zoneById.set(z.id, z);
+          for (let i = 0; i < z.ring.length; i++) {
+            const a = z.ring[i];
+            const b = z.ring[(i + 1) % z.ring.length];
+            directed.set(`${a}|${b}`, z.id);
+          }
+        }
+        const neighbors = new Map();
+        for (const z of mapData.zones) neighbors.set(z.id, new Map());
+
+        const allUniqueEdges = new Map(); // undirectedKey -> { a, b, z1, z2, riverName }
+        const orkBorders = [];
+
+        for (const [key, z1] of directed.entries()) {
+          const [a, b] = key.split('|');
+          const uk = edgeIdUndirected(a, b);
+          const z2 = directed.get(`${b}|${a}`) || null;
+          const rName = riverMap.get(uk) || null;
+          if (!allUniqueEdges.has(uk)) {
+            allUniqueEdges.set(uk, { a, b, z1, z2, riverName: rName });
+          }
+          if (z2 && z1 !== z2) {
+            const m = neighbors.get(z1);
+            if (!m.has(z2) || (rName && !m.get(z2))) m.set(z2, rName);
+            const s1 = zoneById.get(z1), s2 = zoneById.get(z2);
+            if (s1.isOrkTerritory && !s2.isOrkTerritory && !s2.isImpassable) {
+              orkBorders.push([a, b]);
+            }
+          }
+        }
+
+        // Connectivity check across playable zones
+        const playable = mapData.zones.filter(z => !z.isImpassable && z.terrain !== 'mountain');
+        const visited = new Set();
+        if (playable.length > 0) {
+          const seed = playable.find(z => z.id === 'helsreach_hive') || playable[0];
+          const q = [seed.id];
+          visited.add(seed.id);
+          while (q.length) {
+            const cur = q.shift();
+            for (const nbId of (neighbors.get(cur) || new Map()).keys()) {
+              const nb = zoneById.get(nbId);
+              if (nb && !nb.isImpassable && nb.terrain !== 'mountain' && !visited.has(nbId)) {
+                visited.add(nbId);
+                q.push(nbId);
+              }
+            }
+          }
+        }
+        const disconnected = playable.filter(z => !visited.has(z.id)).map(z => z.id);
+        return { directed, zoneById, riverMap, neighbors, allUniqueEdges, orkBorders, disconnected };
+      }
+
+      function nextVertexId() {
+        let idx = Object.keys(mapData.vertices).length + 1;
+        while (mapData.vertices[`v${idx}`]) idx++;
+        return `v${idx}`;
+      }
+
+      function nextZoneId() {
+        let idx = mapData.zones.length + 1;
+        while (mapData.zones.some(z => z.id === `custom_zone_${idx}`)) idx++;
+        return `custom_zone_${idx}`;
+      }
+
+      function svgPointFromEvent(evt) {
+        const pt = svg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const ctm = rotGroup.getScreenCTM();
+        if (!ctm) return [0, 0];
+        const loc = pt.matrixTransform(ctm.inverse());
+        return [
+          Math.max(0, Math.min(1000, Math.round(loc.x * 10) / 10)),
+          Math.max(0, Math.min(1000, Math.round(loc.y * 10) / 10)),
+        ];
+      }
+
+      function applyViewportTransform() {
+        viewportGroup.setAttribute('transform', `translate(${panX}, ${panY}) scale(${zoom})`);
+        if (rotate90) {
+          rotGroup.setAttribute('transform', 'rotate(90 500 500)');
+        } else {
+          rotGroup.removeAttribute('transform');
+        }
+        document.getElementById('lblZoom').textContent = `${Math.round(zoom * 100)}%`;
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      function renderUnderlay() {
+        underlayLayer.innerHTML = '';
+        if (!imgDataUrl) return;
+        const f = mapData.referenceImageFrame || { imageWidth: imgNaturalW, imageHeight: imgNaturalH, left: 0, top: 90, right: 1904, bottom: 1970 };
+        const fw = Math.max(1, f.right - f.left);
+        const fh = Math.max(1, f.bottom - f.top);
+        const scaleX = 1000 / fw;
+        const scaleY = 1000 / fh;
+        const imgX = -f.left * scaleX;
+        const imgY = -f.top * scaleY;
+        const imgW = (f.imageWidth || imgNaturalW) * scaleX;
+        const imgH = (f.imageHeight || imgNaturalH) * scaleY;
+
+        const img = svgEl('image', {
+          href: imgDataUrl,
+          x: imgX,
+          y: imgY,
+          width: imgW,
+          height: imgH,
+          preserveAspectRatio: 'none',
+          opacity: imgOpacity,
+          'pointer-events': 'none',
+        });
+        underlayLayer.appendChild(img);
+      }
+
+      function render() {
+        if (!mapData) return;
+        const topo = computeTopology();
+
+        // 1. Zones
+        zonesLayer.innerHTML = '';
+        for (const z of mapData.zones) {
+          const pts = z.ring.map(k => mapData.vertices[k]).filter(Boolean);
+          if (pts.length < 3) continue;
+          const d = 'M ' + pts.map(p => `${p[0]} ${p[1]}`).join(' L ') + ' Z';
+          let fill = `rgba(234, 179, 8, ${fillOpacity})`;
+          if (z.terrain === 'jungle') fill = `rgba(34, 197, 94, ${Math.min(0.75, fillOpacity + 0.16)})`;
+          else if (z.terrain === 'ash_waste') fill = `rgba(148, 163, 184, ${Math.min(0.75, fillOpacity + 0.16)})`;
+          else if (z.terrain === 'mountain' || z.isImpassable) fill = `rgba(239, 68, 68, ${Math.min(0.8, fillOpacity + 0.22)})`;
+          else if (z.isOrkTerritory) fill = `rgba(132, 204, 22, ${Math.min(0.7, fillOpacity + 0.08)})`;
+
+          const isSel = z.id === selectedZoneId;
+          const isMergeFirst = tool === 'merge' && z.id === mergeFirstZoneId;
+          const isDisc = topo.disconnected.includes(z.id);
+
+          const path = svgEl('path', {
+            d,
+            fill,
+            stroke: isSel ? '#f59e0b' : isMergeFirst ? '#c084fc' : isDisc ? '#ef4444' : 'rgba(56, 189, 248, 0.85)',
+            'stroke-width': isSel || isMergeFirst ? 3.2 : isDisc ? 2.8 : 1.5,
+            'stroke-linejoin': 'round',
+            style: 'cursor:pointer',
+          });
+          path.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleZoneClick(z.id, e);
+          });
+          zonesLayer.appendChild(path);
+
+          // Pattern overlay for non-wasteland terrain
+          if (z.terrain === 'ash_waste' || z.terrain === 'jungle' || z.terrain === 'mountain') {
+            const patId = z.terrain === 'ash_waste' ? 'url(#ashDots)' : z.terrain === 'jungle' ? 'url(#jungleHatch)' : 'url(#mtnHatch)';
+            zonesLayer.appendChild(svgEl('path', { d, fill: patId, 'pointer-events': 'none' }));
+          }
+        }
+
+        // 2. Ork Dashed Border
+        orkBorderLayer.innerHTML = '';
+        for (const [a, b] of topo.orkBorders) {
+          const p1 = mapData.vertices[a], p2 = mapData.vertices[b];
+          if (!p1 || !p2) continue;
+          orkBorderLayer.appendChild(svgEl('line', {
+            x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+            stroke: '#fde047',
+            'stroke-width': 3.5,
+            'stroke-dasharray': '7 5',
+          }));
+        }
+
+        // 3. Rivers
+        riversLayer.innerHTML = '';
+        for (const re of mapData.riverEdges) {
+          const p1 = mapData.vertices[re.a], p2 = mapData.vertices[re.b];
+          if (!p1 || !p2) continue;
+          riversLayer.appendChild(svgEl('line', {
+            x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+            stroke: '#0ea5e9',
+            'stroke-width': 6,
+            'stroke-linecap': 'round',
+            opacity: 0.9,
+            'pointer-events': 'none',
+          }));
+          riversLayer.appendChild(svgEl('line', {
+            x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+            stroke: '#bae6fd',
+            'stroke-width': 2.2,
+            'stroke-linecap': 'round',
+            'pointer-events': 'none',
+          }));
+        }
+
+        // 4. Interactive Edge Hit Targets (active in river & vertex tools)
+        edgeHitLayer.innerHTML = '';
+        if (tool === 'river' || tool === 'vertex') {
+          for (const edge of topo.allUniqueEdges.values()) {
+            const p1 = mapData.vertices[edge.a], p2 = mapData.vertices[edge.b];
+            if (!p1 || !p2) continue;
+            const hit = svgEl('line', {
+              x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+              stroke: 'transparent',
+              'stroke-width': 11,
+              'stroke-linecap': 'round',
+              style: 'cursor:crosshair',
+            });
+            hit.addEventListener('mouseenter', () => {
+              hit.setAttribute('stroke', tool === 'river' ? (riverEraseMode ? 'rgba(239,68,68,0.5)' : 'rgba(56,189,248,0.55)') : 'rgba(245,158,11,0.55)');
+            });
+            hit.addEventListener('mouseleave', () => hit.setAttribute('stroke', 'transparent'));
+            hit.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (tool === 'river') toggleRiverOnEdge(edge.a, edge.b);
+              else if (tool === 'vertex') insertVertexOnEdge(edge.a, edge.b, svgPointFromEvent(e));
+            });
+            edgeHitLayer.appendChild(hit);
+          }
+        }
+
+        // 5. Adjacency / Continuance Graph Overlay
+        adjacencyLayer.innerHTML = '';
+        if (showAdjacency) {
+          const drawn = new Set();
+          for (const z of mapData.zones) {
+            if (z.isImpassable || z.terrain === 'mountain') continue;
+            const c1 = centroidOf(z.ring);
+            for (const [nbId, rName] of (topo.neighbors.get(z.id) || new Map()).entries()) {
+              const nb = topo.zoneById.get(nbId);
+              if (!nb || nb.isImpassable || nb.terrain === 'mountain') continue;
+              const k = edgeIdUndirected(z.id, nbId);
+              if (drawn.has(k)) continue;
+              drawn.add(k);
+              const c2 = centroidOf(nb.ring);
+              adjacencyLayer.appendChild(svgEl('line', {
+                x1: c1[0], y1: c1[1], x2: c2[0], y2: c2[1],
+                stroke: rName ? '#38bdf8' : '#ffffff',
+                'stroke-width': rName ? 2.6 : 1.7,
+                'stroke-dasharray': rName ? '4 3' : 'none',
+                opacity: 0.85,
+              }));
+            }
+          }
+        }
+
+        // 6. Labels & Feature Badges
+        labelsLayer.innerHTML = '';
+        if (showLabels) {
+          for (const z of mapData.zones) {
+            const [cx, cy] = centroidOf(z.ring);
+            const g = svgEl('g', {
+              transform: rotate90 ? `translate(${cx},${cy}) rotate(-90)` : `translate(${cx},${cy})`,
+            });
+            const labelText = z.shortName || z.id;
+            const w = Math.max(38, labelText.length * 5.6 + 10);
+            g.appendChild(svgEl('rect', {
+              x: -w / 2, y: -7.5, width: w, height: 15, rx: 3,
+              fill: 'rgba(11, 14, 20, 0.78)',
+              stroke: z.id === selectedZoneId ? '#f59e0b' : 'rgba(148, 163, 184, 0.35)',
+              'stroke-width': 0.8,
+            }));
+            const txt = svgEl('text', {
+              x: 0, y: 3,
+              'text-anchor': 'middle',
+              'font-size': 8.5,
+              'font-weight': 700,
+              fill: z.terrain === 'jungle' ? '#86efac' : z.terrain === 'ash_waste' ? '#cbd5e1' : z.terrain === 'mountain' ? '#fca5a5' : '#f8fafc',
+            });
+            txt.textContent = labelText;
+            g.appendChild(txt);
+
+            // Feature badges below label
+            const badges = [];
+            if (z.initialStructureId) {
+              const isHive = z.initialStructureId.startsWith('struct_hive_');
+              badges.push({ text: isHive ? 'HIVE' : 'FAC', bg: isHive ? '#d97706' : '#0369a1' });
+            }
+            if (z.supplyFaction === 'ork') badges.push({ text: 'ORK SUP', bg: '#15803d' });
+            if (z.supplyFaction === 'imperial') badges.push({ text: 'IMP SUP', bg: '#1d4ed8' });
+            if (z.isBorderArea) badges.push({ text: 'BDR', bg: '#7c2d12' });
+
+            if (badges.length > 0) {
+              let bx = -(badges.length * 32) / 2;
+              badges.forEach(b => {
+                g.appendChild(svgEl('rect', { x: bx, y: 9, width: 30, height: 10, rx: 2, fill: b.bg }));
+                const bt = svgEl('text', { x: bx + 15, y: 16.5, 'text-anchor': 'middle', 'font-size': 6.5, 'font-weight': 800, fill: '#fff' });
+                bt.textContent = b.text;
+                g.appendChild(bt);
+                bx += 32;
+              });
+            }
+            labelsLayer.appendChild(g);
+          }
+
+          // River Name Midpoint Pills (one per river name)
+          const byRiver = new Map();
+          for (const re of mapData.riverEdges) {
+            if (!byRiver.has(re.name)) byRiver.set(re.name, []);
+            byRiver.get(re.name).push(re);
+          }
+          for (const [rName, edges] of byRiver.entries()) {
+            const mid = edges[Math.floor(edges.length / 2)];
+            const p1 = mapData.vertices[mid.a], p2 = mapData.vertices[mid.b];
+            if (!p1 || !p2) continue;
+            const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+            const rg = svgEl('g', {
+              transform: rotate90 ? `translate(${mx},${my}) rotate(-90)` : `translate(${mx},${my})`,
+            });
+            const rw = Math.max(36, rName.length * 5.2 + 10);
+            rg.appendChild(svgEl('rect', {
+              x: -rw / 2, y: -6.5, width: rw, height: 13, rx: 6,
+              fill: 'rgba(12, 74, 110, 0.92)', stroke: '#38bdf8', 'stroke-width': 0.9,
+            }));
+            const rt = svgEl('text', { x: 0, y: 2.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: '#e0f2fe' });
+            rt.textContent = rName.toUpperCase();
+            rg.appendChild(rt);
+            labelsLayer.appendChild(rg);
+          }
+        }
+
+        // 7. Custom Feature Markers
+        markersLayer.innerHTML = '';
+        for (const m of (mapData.customMarkers || [])) {
+          const mt = MARKER_TYPES.find(t => t.id === m.type) || MARKER_TYPES[MARKER_TYPES.length - 1];
+          const mg = svgEl('g', {
+            transform: rotate90 ? `translate(${m.u},${m.v}) rotate(-90)` : `translate(${m.u},${m.v})`,
+            style: 'cursor:pointer',
+          });
+          mg.appendChild(svgEl('circle', {
+            cx: 0, cy: 0, r: selectedMarkerId === m.id ? 9 : 7,
+            fill: mt.color, stroke: '#0f172a', 'stroke-width': 2,
+          }));
+          if (m.label) {
+            const mw = Math.max(34, m.label.length * 5.5 + 10);
+            mg.appendChild(svgEl('rect', {
+              x: -mw / 2, y: -21, width: mw, height: 12, rx: 3,
+              fill: 'rgba(15, 23, 42, 0.92)', stroke: mt.color, 'stroke-width': 1,
+            }));
+            const txt = svgEl('text', { x: 0, y: -12.5, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, fill: '#fff' });
+            txt.textContent = m.label;
+            mg.appendChild(txt);
+          }
+          mg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (e.altKey) {
+              deleteCustomMarker(m.id);
+            } else {
+              selectedMarkerId = m.id;
+              render();
+              renderMarkersList();
+            }
+          });
+          markersLayer.appendChild(mg);
+        }
+
+        // 8. Active Tool Preview (Draw / Split)
+        previewLayer.innerHTML = '';
+        if (tool === 'draw' && drawVerts.length > 0) {
+          const pts = drawVerts.map(k => mapData.vertices[k]).filter(Boolean);
+          if (pts.length >= 2) {
+            previewLayer.appendChild(svgEl('polyline', {
+              points: pts.map(p => `${p[0]},${p[1]}`).join(' '),
+              fill: 'rgba(245, 158, 11, 0.2)',
+              stroke: '#f59e0b',
+              'stroke-width': 2.5,
+              'stroke-dasharray': '5 4',
+            }));
+          }
+          pts.forEach((p, idx) => {
+            previewLayer.appendChild(svgEl('circle', {
+              cx: p[0], cy: p[1], r: idx === 0 ? 7 : 5,
+              fill: idx === 0 ? '#22c55e' : '#f59e0b', stroke: '#fff', 'stroke-width': 1.5,
+            }));
+          });
+        }
+        if (tool === 'split' && splitFirstVert && mapData.vertices[splitFirstVert]) {
+          const p = mapData.vertices[splitFirstVert];
+          previewLayer.appendChild(svgEl('circle', {
+            cx: p[0], cy: p[1], r: 8,
+            fill: 'rgba(245, 158, 11, 0.4)', stroke: '#f59e0b', 'stroke-width': 2.5,
+          }));
+        }
+
+        // 9. Shared Vertex Handles
+        verticesLayer.innerHTML = '';
+        if (showVertices || tool === 'select' || tool === 'vertex' || tool === 'split' || tool === 'draw') {
+          const usedVerts = new Set();
+          mapData.zones.forEach(z => z.ring.forEach(k => usedVerts.add(k)));
+          drawVerts.forEach(k => usedVerts.add(k));
+
+          for (const vid of usedVerts) {
+            const p = mapData.vertices[vid];
+            if (!p) continue;
+            const isSelectedZoneVert = selectedZoneId && topo.zoneById.get(selectedZoneId)?.ring.includes(vid);
+            const isSplit = splitFirstVert === vid;
+            const r = isSplit ? 6 : isSelectedZoneVert ? 4.4 : 3.2;
+            const c = svgEl('circle', {
+              cx: p[0], cy: p[1], r,
+              fill: isSplit ? '#f59e0b' : isSelectedZoneVert ? '#fde047' : '#38bdf8',
+              stroke: '#0f172a',
+              'stroke-width': 1.1,
+              style: tool === 'select' ? 'cursor:grab' : 'cursor:pointer',
+            });
+            c.addEventListener('pointerdown', (e) => {
+              if (e.button !== 0 || spaceDown) return;
+              e.stopPropagation();
+              if (tool === 'select') {
+                draggingVertexId = vid;
+                dragDirty = false;
+                svg.setPointerCapture(e.pointerId);
+              } else if (tool === 'vertex' && e.altKey) {
+                deleteVertex(vid);
+              } else if (tool === 'split') {
+                handleSplitVertexClick(vid);
+              } else if (tool === 'draw') {
+                handleDrawVertexClick(vid);
+              }
+            });
+            verticesLayer.appendChild(c);
+          }
+        }
+
+        renderInspector(topo);
+        renderMarkersList();
+        renderStatusBar(topo);
+      }
+
+      function renderInspector(topo) {
+        const z = selectedZoneId ? topo.zoneById.get(selectedZoneId) : null;
+        document.getElementById('noZoneHint').style.display = z ? 'none' : 'block';
+        document.getElementById('zoneForm').style.display = z ? 'block' : 'none';
+        document.getElementById('btnDeleteZone').style.display = z ? 'inline-flex' : 'none';
+        if (!z) return;
+
+        document.getElementById('zId').value = z.id;
+        document.getElementById('zShort').value = z.shortName || '';
+        document.getElementById('zName').value = z.name || '';
+        document.getElementById('zTerrain').value = z.terrain || 'wasteland';
+        document.getElementById('zSupply').value = z.supplyFaction || '';
+        document.getElementById('zStructure').value = z.initialStructureId || '';
+        document.getElementById('zOrkTerr').checked = Boolean(z.isOrkTerritory);
+        document.getElementById('zBorder').checked = Boolean(z.isBorderArea);
+        document.getElementById('zImpassable').checked = Boolean(z.isImpassable || z.terrain === 'mountain');
+
+        const nbs = Array.from((topo.neighbors.get(z.id) || new Map()).entries());
+        document.getElementById('zNeighborCount').textContent = nbs.length;
+        const nbContainer = document.getElementById('zNeighbors');
+        nbContainer.innerHTML = '';
+        nbs.forEach(([nbId, rName]) => {
+          const nb = topo.zoneById.get(nbId);
+          const span = document.createElement('span');
+          span.className = 'pill' + (rName ? ' river' : '');
+          span.style.cursor = 'pointer';
+          span.textContent = (nb ? nb.shortName : nbId) + (rName ? ` (~${rName})` : '');
+          span.onclick = () => { selectedZoneId = nbId; render(); };
+          nbContainer.appendChild(span);
+        });
+      }
+
+      function renderMarkersList() {
+        const list = mapData.customMarkers || [];
+        document.getElementById('markerCount').textContent = list.length;
+        const el = document.getElementById('markersList');
+        if (list.length === 0) {
+          el.innerHTML = 'Use <strong>Custom Marker (K)</strong> to pin any extra river, jungle, mountain, or note directly onto the board, or delete any marker with ✕.';
+          return;
+        }
+        el.innerHTML = '';
+        list.forEach(m => {
+          const mt = MARKER_TYPES.find(t => t.id === m.type) || MARKER_TYPES[MARKER_TYPES.length - 1];
+          const row = document.createElement('div');
+          row.className = 'marker-item';
+          if (selectedMarkerId === m.id) row.style.borderColor = '#f59e0b';
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = `${mt.label}: ${m.label || '(unnamed)'} (${Math.round(m.u)}, ${Math.round(m.v)})`;
+          meta.onclick = () => { selectedMarkerId = m.id; render(); };
+          const del = document.createElement('button');
+          del.className = 'danger';
+          del.style.padding = '1px 6px';
+          del.textContent = '✕';
+          del.title = 'Remove marker';
+          del.onclick = () => deleteCustomMarker(m.id);
+          row.appendChild(meta);
+          row.appendChild(del);
+          el.appendChild(row);
+        });
+      }
+
+      function renderStatusBar(topo) {
+        const zones = mapData.zones;
+        const hives = zones.filter(z => (z.initialStructureId || '').startsWith('struct_hive_')).length;
+        const facs = zones.filter(z => (z.initialStructureId || '').startsWith('struct_fac_')).length;
+        const orkSup = zones.filter(z => z.supplyFaction === 'ork').length;
+        const impSup = zones.filter(z => z.supplyFaction === 'imperial').length;
+        const mtns = zones.filter(z => z.terrain === 'mountain').length;
+        const jungles = zones.filter(z => z.terrain === 'jungle').length;
+        const ash = zones.filter(z => z.terrain === 'ash_waste').length;
+        const disc = topo.disconnected.length;
+
+        const bar = document.getElementById('statusBar');
+        bar.innerHTML = `
+          <span class="stat-badge ok">Zones: ${zones.length}</span>
+          <span class="stat-badge ${hives === 5 ? 'ok' : 'warn'}">Hives: ${hives}/5</span>
+          <span class="stat-badge ${facs === 10 ? 'ok' : 'warn'}">Factories: ${facs}/10</span>
+          <span class="stat-badge ${orkSup === 6 ? 'ok' : 'warn'}">Ork Sup: ${orkSup}/6</span>
+          <span class="stat-badge ${impSup === 5 ? 'ok' : 'warn'}">Imp Sup: ${impSup}/5</span>
+          <span class="stat-badge ${mtns === 2 ? 'ok' : 'warn'}">Mountains: ${mtns}/2</span>
+          <span class="stat-badge">Jungles: ${jungles}</span>
+          <span class="stat-badge">Ash: ${ash}</span>
+          <span class="stat-badge">River Edges: ${mapData.riverEdges.length}</span>
+          <span class="stat-badge">Markers: ${(mapData.customMarkers || []).length}</span>
+          <span class="stat-badge ${disc === 0 ? 'ok' : 'err'}">Disconnected: ${disc}</span>
+        `;
+      }
+
+      // ==================== TOOL HANDLERS ====================
+      function setTool(nextTool) {
+        tool = nextTool;
+        splitFirstVert = null;
+        drawVerts = [];
+        mergeFirstZoneId = null;
+
+        ['Select', 'Vertex', 'River', 'Paint', 'Marker', 'Split', 'Draw', 'Merge'].forEach(name => {
+          const el = document.getElementById('tool' + name);
+          if (el) el.classList.toggle('active', name.toLowerCase() === tool);
+        });
+        renderSubPalette();
+        render();
+      }
+
+      function renderSubPalette() {
+        subPalette.innerHTML = '';
+        if (tool === 'select') {
+          subPalette.classList.add('hidden');
+          return;
+        }
+        subPalette.classList.remove('hidden');
+
+        if (tool === 'vertex') {
+          subPalette.innerHTML = `<label>✚ Vertex Mode:</label><span>Click any edge to insert a shared bend vertex. Hold <strong>Alt + Click</strong> any vertex to remove it cleanly.</span>`;
+        } else if (tool === 'river') {
+          const lbl = document.createElement('label');
+          lbl.textContent = '🌊 River Edge Brush (click edge to add/remove):';
+          subPalette.appendChild(lbl);
+
+          const eraseBtn = document.createElement('button');
+          eraseBtn.textContent = '🧹 Erase River';
+          eraseBtn.className = riverEraseMode ? 'danger' : '';
+          eraseBtn.onclick = () => { riverEraseMode = !riverEraseMode; renderSubPalette(); };
+          subPalette.appendChild(eraseBtn);
+
+          KNOWN_RIVERS.forEach(rn => {
+            const b = document.createElement('button');
+            b.textContent = rn;
+            b.className = (!riverEraseMode && activeRiverName === rn) ? 'cyan-active' : '';
+            b.onclick = () => { riverEraseMode = false; activeRiverName = rn; renderSubPalette(); };
+            subPalette.appendChild(b);
+          });
+          const customInput = document.createElement('input');
+          customInput.type = 'text';
+          customInput.placeholder = 'Custom river name...';
+          customInput.style.width = '130px';
+          customInput.value = KNOWN_RIVERS.includes(activeRiverName) ? '' : activeRiverName;
+          customInput.onchange = () => {
+            if (customInput.value.trim()) {
+              riverEraseMode = false;
+              activeRiverName = customInput.value.trim();
+              renderSubPalette();
+            }
+          };
+          subPalette.appendChild(customInput);
+        } else if (tool === 'paint') {
+          const actions = [
+            { id: 'wasteland', label: '🟨 Wasteland' },
+            { id: 'ash_waste', label: '🌋 Ash Waste' },
+            { id: 'jungle', label: '🌴 Jungle' },
+            { id: 'mountain', label: '⛰ Mountain' },
+            { id: 'toggle_ork_terr', label: '☠ Toggle Ork Terr.' },
+            { id: 'toggle_border', label: '🛡 Toggle Imp Border' },
+            { id: 'toggle_ork_sup', label: '🟢 Toggle Ork Sup' },
+            { id: 'toggle_imp_sup', label: '🔵 Toggle Imp Sup' },
+            { id: 'set_structure', label: '🏰 Stamp Structure' },
+            { id: 'clear_structure', label: '✕ Remove Structure' },
+          ];
+          actions.forEach(a => {
+            const b = document.createElement('button');
+            b.textContent = a.label;
+            b.className = activePaintAction === a.id ? 'active' : '';
+            b.onclick = () => { activePaintAction = a.id; renderSubPalette(); };
+            subPalette.appendChild(b);
+          });
+          if (activePaintAction === 'set_structure') {
+            const sel = document.createElement('select');
+            Object.entries(STRUCTURE_SHORT).forEach(([id, label]) => {
+              const opt = document.createElement('option');
+              opt.value = id;
+              opt.textContent = label;
+              if (id === activePaintStructure) opt.selected = true;
+              sel.appendChild(opt);
+            });
+            sel.onchange = () => { activePaintStructure = sel.value; };
+            subPalette.appendChild(sel);
+          }
+        } else if (tool === 'marker') {
+          const lbl = document.createElement('label');
+          lbl.textContent = '📍 Click map to drop marker (Alt+Click marker to remove):';
+          subPalette.appendChild(lbl);
+          MARKER_TYPES.forEach(mt => {
+            const b = document.createElement('button');
+            b.textContent = mt.label;
+            b.className = activeMarkerType === mt.id ? 'active' : '';
+            b.onclick = () => { activeMarkerType = mt.id; renderSubPalette(); };
+            subPalette.appendChild(b);
+          });
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = 'Optional marker label...';
+          inp.value = activeMarkerLabel;
+          inp.style.width = '150px';
+          inp.oninput = () => { activeMarkerLabel = inp.value; };
+          subPalette.appendChild(inp);
+        } else if (tool === 'split') {
+          subPalette.innerHTML = `<label>✂ Split Zone:</label><span>Click <strong>2 non-adjacent vertices</strong> on the same zone's perimeter to split it into two zones.${splitFirstVert ? ' (First vertex: <strong>' + splitFirstVert + '</strong> — now click 2nd vertex)' : ''}</span>`;
+        } else if (tool === 'draw') {
+          const txt = document.createElement('span');
+          txt.innerHTML = `<strong>✏ Draw New Zone:</strong> Click existing vertices (snaps) or empty space to add points (${drawVerts.length} pts). Click 1st green dot or Finish to close.`;
+          subPalette.appendChild(txt);
+          const fin = document.createElement('button');
+          fin.className = 'success';
+          fin.textContent = '✓ Finish Zone';
+          fin.disabled = drawVerts.length < 3;
+          fin.onclick = finalizeDrawnZone;
+          subPalette.appendChild(fin);
+          const can = document.createElement('button');
+          can.className = 'danger';
+          can.textContent = '✕ Cancel';
+          can.onclick = () => { drawVerts = []; renderSubPalette(); render(); };
+          subPalette.appendChild(can);
+        } else if (tool === 'merge') {
+          subPalette.innerHTML = `<label>🧩 Merge Zones:</label><span>${mergeFirstZoneId ? 'Selected <strong>' + mergeFirstZoneId + '</strong> — now click an adjacent zone sharing an edge to merge.' : 'Click the first zone, then click an adjacent zone to merge them into one polygon.'}</span>`;
+        }
+      }
+
+      function handleZoneClick(zoneId) {
+        if (tool === 'select') {
+          selectedZoneId = zoneId;
+          render();
+        } else if (tool === 'paint') {
+          applyPaintAction(zoneId);
+        } else if (tool === 'merge') {
+          handleMergeZoneClick(zoneId);
+        } else if (tool === 'marker') {
+          // Let canvas click handler place marker smoothly even over zones
+        } else if (tool === 'split') {
+          selectedZoneId = zoneId;
+          render();
+        }
+      }
+
+      function applyPaintAction(zoneId) {
+        const z = mapData.zones.find(x => x.id === zoneId);
+        if (!z) return;
+        pushUndo();
+        if (activePaintAction === 'wasteland' || activePaintAction === 'ash_waste' || activePaintAction === 'jungle' || activePaintAction === 'mountain') {
+          z.terrain = activePaintAction;
+          z.isImpassable = activePaintAction === 'mountain';
+          if (!z.isImpassable) delete z.isImpassable;
+          showToast(`${z.shortName} → ${activePaintAction}`);
+        } else if (activePaintAction === 'toggle_ork_terr') {
+          z.isOrkTerritory = !z.isOrkTerritory;
+          if (!z.isOrkTerritory) delete z.isOrkTerritory;
+          showToast(`${z.shortName}: Ork Territory ${z.isOrkTerritory ? 'ON' : 'OFF'}`);
+        } else if (activePaintAction === 'toggle_border') {
+          z.isBorderArea = !z.isBorderArea;
+          if (!z.isBorderArea) delete z.isBorderArea;
+          showToast(`${z.shortName}: Imperial Border ${z.isBorderArea ? 'ON' : 'OFF'}`);
+        } else if (activePaintAction === 'toggle_ork_sup') {
+          if (z.supplyFaction === 'ork') delete z.supplyFaction;
+          else z.supplyFaction = 'ork';
+          showToast(`${z.shortName}: Ork Supply ${z.supplyFaction === 'ork' ? 'ON' : 'OFF'}`);
+        } else if (activePaintAction === 'toggle_imp_sup') {
+          if (z.supplyFaction === 'imperial') delete z.supplyFaction;
+          else z.supplyFaction = 'imperial';
+          showToast(`${z.shortName}: Imperial Supply ${z.supplyFaction === 'imperial' ? 'ON' : 'OFF'}`);
+        } else if (activePaintAction === 'set_structure') {
+          // Remove from any other zone so each structure stays unique
+          mapData.zones.forEach(oz => { if (oz.initialStructureId === activePaintStructure) delete oz.initialStructureId; });
+          z.initialStructureId = activePaintStructure;
+          showToast(`Placed ${STRUCTURE_SHORT[activePaintStructure]} in ${z.shortName}`);
+        } else if (activePaintAction === 'clear_structure') {
+          delete z.initialStructureId;
+          showToast(`Removed structure from ${z.shortName}`);
+        }
+        selectedZoneId = zoneId;
+        saveDraft();
+        render();
+      }
+
+      function toggleRiverOnEdge(a, b) {
+        pushUndo();
+        const uk = edgeIdUndirected(a, b);
+        const idx = mapData.riverEdges.findIndex(r => edgeIdUndirected(r.a, r.b) === uk);
+        if (riverEraseMode) {
+          if (idx >= 0) {
+            const removed = mapData.riverEdges.splice(idx, 1)[0];
+            showToast(`Removed River ${removed.name}`);
+          }
+        } else {
+          if (idx >= 0 && mapData.riverEdges[idx].name === activeRiverName) {
+            mapData.riverEdges.splice(idx, 1);
+            showToast(`Removed River ${activeRiverName} from edge`);
+          } else if (idx >= 0) {
+            mapData.riverEdges[idx].name = activeRiverName;
+            showToast(`Renamed river edge → ${activeRiverName}`);
+          } else {
+            mapData.riverEdges.push({ a, b, name: activeRiverName });
+            showToast(`Added River ${activeRiverName}`);
+          }
+        }
+        saveDraft();
+        render();
+      }
+
+      function insertVertexOnEdge(a, b, clickPt) {
+        pushUndo();
+        const vid = nextVertexId();
+        mapData.vertices[vid] = [clickPt[0], clickPt[1]];
+
+        // Insert vid into every polygon containing edge (a,b) or (b,a)
+        for (const z of mapData.zones) {
+          const r = z.ring;
+          for (let i = 0; i < r.length; i++) {
+            const u = r[i], v = r[(i + 1) % r.length];
+            if ((u === a && v === b) || (u === b && v === a)) {
+              r.splice(i + 1, 0, vid);
+              break;
+            }
+          }
+        }
+
+        // If this edge is a River Edge, split it into two river segments preserving river name!
+        const uk = edgeIdUndirected(a, b);
+        const rIdx = mapData.riverEdges.findIndex(re => edgeIdUndirected(re.a, re.b) === uk);
+        if (rIdx >= 0) {
+          const rName = mapData.riverEdges[rIdx].name;
+          mapData.riverEdges.splice(rIdx, 1, { a, b: vid, name: rName }, { a: vid, b, name: rName });
+        }
+
+        saveDraft();
+        render();
+        showToast(`Inserted shared vertex ${vid}`);
+      }
+
+      function deleteVertex(vid) {
+        const touching = mapData.zones.filter(z => z.ring.includes(vid));
+        if (touching.some(z => z.ring.length <= 3)) {
+          showToast('Cannot delete vertex: a touching zone only has 3 vertices!');
+          return;
+        }
+        pushUndo();
+        // If exactly 2 river edges of same name meet at vid, stitch them back together
+        const incidentRivers = mapData.riverEdges.filter(re => re.a === vid || re.b === vid);
+        mapData.riverEdges = mapData.riverEdges.filter(re => re.a !== vid && re.b !== vid);
+        if (incidentRivers.length === 2 && incidentRivers[0].name === incidentRivers[1].name) {
+          const o1 = incidentRivers[0].a === vid ? incidentRivers[0].b : incidentRivers[0].a;
+          const o2 = incidentRivers[1].a === vid ? incidentRivers[1].b : incidentRivers[1].a;
+          if (o1 !== o2) mapData.riverEdges.push({ a: o1, b: o2, name: incidentRivers[0].name });
+        }
+        touching.forEach(z => { z.ring = z.ring.filter(k => k !== vid); });
+        delete mapData.vertices[vid];
+        saveDraft();
+        render();
+        showToast(`Removed vertex ${vid}`);
+      }
+
+      function handleSplitVertexClick(vid) {
+        if (!splitFirstVert) {
+          splitFirstVert = vid;
+          renderSubPalette();
+          render();
+          return;
+        }
+        if (splitFirstVert === vid) {
+          splitFirstVert = null;
+          renderSubPalette();
+          render();
+          return;
+        }
+        // Find a zone containing both splitFirstVert and vid as non-adjacent vertices
+        const candidates = mapData.zones.filter(z => {
+          const i1 = z.ring.indexOf(splitFirstVert);
+          const i2 = z.ring.indexOf(vid);
+          if (i1 < 0 || i2 < 0) return false;
+          const diff = Math.abs(i1 - i2);
+          return diff > 1 && diff < z.ring.length - 1;
+        });
+        const target = candidates.find(z => z.id === selectedZoneId) || candidates[0];
+        if (!target) {
+          showToast('Pick 2 non-adjacent vertices on the same zone!');
+          splitFirstVert = null;
+          renderSubPalette();
+          render();
+          return;
+        }
+
+        pushUndo();
+        const r = target.ring;
+        let i1 = r.indexOf(splitFirstVert);
+        let i2 = r.indexOf(vid);
+        if (i1 > i2) [i1, i2] = [i2, i1];
+
+        const ringA = ensureClockwise(r.slice(i1, i2 + 1));
+        const ringB = ensureClockwise([...r.slice(i2), ...r.slice(0, i1 + 1)]);
+        target.ring = ringA;
+
+        const newId = nextZoneId();
+        const clone = deepClone(target);
+        clone.id = newId;
+        clone.name = `${target.name} B`;
+        clone.shortName = `${target.shortName} B`;
+        delete clone.initialStructureId;
+        clone.ring = ringB;
+        mapData.zones.push(clone);
+
+        splitFirstVert = null;
+        selectedZoneId = newId;
+        saveDraft();
+        renderSubPalette();
+        render();
+        showToast(`Split zone → created ${clone.shortName}`);
+      }
+
+      function handleDrawVertexClick(vid) {
+        if (drawVerts.length >= 3 && vid === drawVerts[0]) {
+          finalizeDrawnZone();
+          return;
+        }
+        if (!drawVerts.includes(vid)) {
+          drawVerts.push(vid);
+          renderSubPalette();
+          render();
+        }
+      }
+
+      function finalizeDrawnZone() {
+        if (drawVerts.length < 3) return;
+        pushUndo();
+        const ring = ensureClockwise([...drawVerts]);
+        const zid = nextZoneId();
+        mapData.zones.push({
+          id: zid,
+          name: `New Area ${mapData.zones.length + 1}`,
+          shortName: `Area ${mapData.zones.length + 1}`,
+          terrain: 'wasteland',
+          ring,
+        });
+        drawVerts = [];
+        selectedZoneId = zid;
+        saveDraft();
+        setTool('select');
+        showToast(`Created new zone ${zid}`);
+      }
+
+      function handleMergeZoneClick(zoneId) {
+        if (!mergeFirstZoneId) {
+          mergeFirstZoneId = zoneId;
+          selectedZoneId = zoneId;
+          renderSubPalette();
+          render();
+          return;
+        }
+        if (mergeFirstZoneId === zoneId) {
+          mergeFirstZoneId = null;
+          renderSubPalette();
+          render();
+          return;
+        }
+        const z1 = mapData.zones.find(z => z.id === mergeFirstZoneId);
+        const z2 = mapData.zones.find(z => z.id === zoneId);
+        if (!z1 || !z2) return;
+
+        // Collect all directed edges of z1 and z2, cancelling opposite shared edges!
+        const edges = new Map();
+        const addRing = (r) => {
+          for (let i = 0; i < r.length; i++) {
+            const a = r[i], b = r[(i + 1) % r.length];
+            const rev = `${b}|${a}`;
+            if (edges.has(rev)) edges.delete(rev);
+            else edges.set(`${a}|${b}`, [a, b]);
+          }
+        };
+        addRing(z1.ring);
+        addRing(z2.ring);
+
+        if (edges.size === z1.ring.length + z2.ring.length) {
+          showToast('Zones do not share a border edge!');
+          mergeFirstZoneId = null;
+          renderSubPalette();
+          render();
+          return;
+        }
+
+        // Reconstruct merged outer boundary loop
+        const nextMap = new Map();
+        for (const [a, b] of edges.values()) {
+          if (!nextMap.has(a)) nextMap.set(a, b);
+        }
+        const start = nextMap.keys().next().value;
+        const mergedRing = [];
+        let cur = start;
+        let guard = 0;
+        while (cur && guard++ < 200) {
+          mergedRing.push(cur);
+          cur = nextMap.get(cur);
+          if (cur === start) break;
+        }
+        if (mergedRing.length < 3 || cur !== start) {
+          showToast('Cannot merge these two zones into a simple polygon.');
+          mergeFirstZoneId = null;
+          renderSubPalette();
+          render();
+          return;
+        }
+
+        pushUndo();
+        // Remove any rivers that were strictly on the dissolved interior edge
+        const remainingEdgeKeys = new Set();
+        for (let i = 0; i < mergedRing.length; i++) {
+          remainingEdgeKeys.add(edgeIdUndirected(mergedRing[i], mergedRing[(i + 1) % mergedRing.length]));
+        }
+        z1.ring = ensureClockwise(mergedRing);
+        if (!z1.initialStructureId && z2.initialStructureId) z1.initialStructureId = z2.initialStructureId;
+        if (!z1.supplyFaction && z2.supplyFaction) z1.supplyFaction = z2.supplyFaction;
+        mapData.zones = mapData.zones.filter(z => z.id !== z2.id);
+
+        mergeFirstZoneId = null;
+        selectedZoneId = z1.id;
+        saveDraft();
+        renderSubPalette();
+        render();
+        showToast(`Merged ${z2.shortName} into ${z1.shortName}`);
+      }
+
+      function addCustomMarker(u, v) {
+        pushUndo();
+        if (!mapData.customMarkers) mapData.customMarkers = [];
+        const mt = MARKER_TYPES.find(t => t.id === activeMarkerType) || MARKER_TYPES[0];
+        const m = {
+          id: `mk_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          type: activeMarkerType,
+          label: activeMarkerLabel.trim() || mt.label.replace(/^[^\s]+\s+/, ''),
+          u,
+          v,
+        };
+        mapData.customMarkers.push(m);
+        selectedMarkerId = m.id;
+        saveDraft();
+        render();
+        showToast(`Placed ${m.label} marker`);
+      }
+
+      function deleteCustomMarker(id) {
+        pushUndo();
+        mapData.customMarkers = (mapData.customMarkers || []).filter(m => m.id !== id);
+        if (selectedMarkerId === id) selectedMarkerId = null;
+        saveDraft();
+        render();
+        showToast('Removed marker');
+      }
+
+      // ==================== POINTER / ZOOM / PAN ====================
+      svg.addEventListener('contextmenu', e => e.preventDefault());
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button === 2 || e.button === 1 || spaceDown) {
+          isPanning = true;
+          panStart = { x: e.clientX, y: e.clientY, origX: panX, origY: panY };
+          svg.setPointerCapture(e.pointerId);
+          return;
+        }
+        if (e.button !== 0) return;
+
+        const pt = svgPointFromEvent(e);
+        if (tool === 'marker') {
+          addCustomMarker(pt[0], pt[1]);
+        } else if (tool === 'draw') {
+          // Snap to nearest vertex within 12 units or create new vertex
+          let snapVid = null, bestD = 12;
+          for (const [k, vp] of Object.entries(mapData.vertices)) {
+            const d = Math.hypot(vp[0] - pt[0], vp[1] - pt[1]);
+            if (d < bestD) { bestD = d; snapVid = k; }
+          }
+          if (!snapVid) {
+            snapVid = nextVertexId();
+            mapData.vertices[snapVid] = pt;
+          }
+          handleDrawVertexClick(snapVid);
+        }
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        const pt = svgPointFromEvent(e);
+        document.getElementById('lblCoords').textContent = `u: ${pt[0].toFixed(0)}, v: ${pt[1].toFixed(0)}`;
+
+        if (isPanning) {
+          const rect = svg.getBoundingClientRect();
+          const scale = 1000 / Math.min(rect.width, rect.height);
+          panX = panStart.origX + (e.clientX - panStart.x) * scale;
+          panY = panStart.origY + (e.clientY - panStart.y) * scale;
+          applyViewportTransform();
+          return;
+        }
+        if (draggingVertexId) {
+          if (!dragDirty) {
+            pushUndo();
+            dragDirty = true;
+          }
+          mapData.vertices[draggingVertexId] = pt;
+          render();
+        }
+      });
+
+      svg.addEventListener('pointerup', (e) => {
+        if (isPanning) {
+          isPanning = false;
+          try { svg.releasePointerCapture(e.pointerId); } catch {}
+        }
+        if (draggingVertexId) {
+          draggingVertexId = null;
+          if (dragDirty) saveDraft();
+          try { svg.releasePointerCapture(e.pointerId); } catch {}
+        }
+      });
+
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.14 : 0.88;
+        const nextZoom = Math.max(0.55, Math.min(6.0, zoom * factor));
+        const rect = svg.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * 1000;
+        const cy = ((e.clientY - rect.top) / rect.height) * 1000;
+        panX = cx - ((cx - panX) / zoom) * nextZoom;
+        panY = cy - ((cy - panY) / zoom) * nextZoom;
+        zoom = nextZoom;
+        applyViewportTransform();
+      }, { passive: false });
+
+      // ==================== INSPECTOR BINDINGS ====================
+      function bindInspectorInputs() {
+        const updateSelected = (fn) => {
+          const z = mapData.zones.find(x => x.id === selectedZoneId);
+          if (!z) return;
+          pushUndo();
+          fn(z);
+          saveDraft();
+          render();
+        };
+
+        document.getElementById('zId').onchange = (e) => {
+          const val = e.target.value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+          if (!val || mapData.zones.some(z => z.id === val && z.id !== selectedZoneId)) {
+            showToast('ID must be unique and non-empty!');
+            render();
+            return;
+          }
+          updateSelected(z => { z.id = val; selectedZoneId = val; });
+        };
+        document.getElementById('zShort').onchange = (e) => updateSelected(z => { z.shortName = e.target.value.trim(); });
+        document.getElementById('zName').onchange = (e) => updateSelected(z => { z.name = e.target.value.trim(); });
+        document.getElementById('zTerrain').onchange = (e) => updateSelected(z => {
+          z.terrain = e.target.value;
+          if (z.terrain === 'mountain') z.isImpassable = true;
+          else delete z.isImpassable;
+        });
+        document.getElementById('zSupply').onchange = (e) => updateSelected(z => {
+          if (e.target.value) z.supplyFaction = e.target.value;
+          else delete z.supplyFaction;
+        });
+        document.getElementById('zStructure').onchange = (e) => updateSelected(z => {
+          const val = e.target.value;
+          if (val) {
+            mapData.zones.forEach(oz => { if (oz.initialStructureId === val) delete oz.initialStructureId; });
+            z.initialStructureId = val;
+          } else {
+            delete z.initialStructureId;
+          }
+        });
+        document.getElementById('zOrkTerr').onchange = (e) => updateSelected(z => {
+          if (e.target.checked) z.isOrkTerritory = true; else delete z.isOrkTerritory;
+        });
+        document.getElementById('zBorder').onchange = (e) => updateSelected(z => {
+          if (e.target.checked) z.isBorderArea = true; else delete z.isBorderArea;
+        });
+        document.getElementById('zImpassable').onchange = (e) => updateSelected(z => {
+          if (e.target.checked) z.isImpassable = true; else delete z.isImpassable;
+        });
+        document.getElementById('btnDeleteZone').onclick = () => {
+          if (!selectedZoneId) return;
+          pushUndo();
+          mapData.zones = mapData.zones.filter(z => z.id !== selectedZoneId);
+          selectedZoneId = null;
+          saveDraft();
+          render();
+          showToast('Deleted zone');
+        };
+      }
+
+      // ==================== IMAGE LOADING & FRAME CALIBRATION ====================
+      function loadImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          imgDataUrl = reader.result;
+          const probe = new Image();
+          probe.onload = () => {
+            imgNaturalW = probe.naturalWidth;
+            imgNaturalH = probe.naturalHeight;
+            if (!mapData.referenceImageFrame) {
+              mapData.referenceImageFrame = { imageWidth: imgNaturalW, imageHeight: imgNaturalH, left: 0, top: 0, right: imgNaturalW, bottom: imgNaturalH };
+            }
+            syncFrameInputs();
+            renderUnderlay();
+            document.getElementById('imgStatusText').innerHTML =
+              `<strong>Loaded locally:</strong> ${file.name} (${imgNaturalW}×${imgNaturalH}). Never uploaded!`;
+            showToast(`Loaded ${file.name} locally under mesh!`);
+          };
+          probe.src = imgDataUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function syncFrameInputs() {
+        const f = mapData.referenceImageFrame || { left: 0, top: 90, right: 1904, bottom: 1970 };
+        document.getElementById('frmLeft').value = f.left;
+        document.getElementById('frmTop').value = f.top;
+        document.getElementById('frmRight').value = f.right;
+        document.getElementById('frmBottom').value = f.bottom;
+      }
+
+      // Drag & Drop Image onto Canvas
+      const wrap = document.getElementById('canvasWrap');
+      wrap.addEventListener('dragover', (e) => { e.preventDefault(); wrap.classList.add('drag-over'); });
+      wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
+      wrap.addEventListener('drop', (e) => {
+        e.preventDefault();
+        wrap.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file && file.name.endsWith('.json')) importJsonFile(file);
+        else loadImageFile(file);
+      });
+
+      function importJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.vertices || !Array.isArray(parsed.zones)) throw new Error('Missing vertices/zones');
+            pushUndo();
+            mapData = parsed;
+            if (!mapData.riverEdges) mapData.riverEdges = [];
+            if (!mapData.customMarkers) mapData.customMarkers = [];
+            selectedZoneId = null;
+            syncFrameInputs();
+            saveDraft();
+            renderUnderlay();
+            render();
+            showToast(`Imported ${mapData.zones.length} zones from ${file.name}!`);
+          } catch (err) {
+            showToast('Invalid map JSON: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ==================== TOPBAR / TOOLBAR BUTTONS ====================
+      document.getElementById('btnLoadImg').onclick = () => document.getElementById('fileImg').click();
+      document.getElementById('fileImg').onchange = (e) => loadImageFile(e.target.files[0]);
+      document.getElementById('btnImportJson').onclick = () => document.getElementById('fileJson').click();
+      document.getElementById('fileJson').onchange = (e) => importJsonFile(e.target.files[0]);
+
+      document.getElementById('btnExportJson').onclick = () => {
+        const blob = new Blob([JSON.stringify(mapData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'armageddon-1992-map.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded armageddon-1992-map.json!');
+      };
+
+      document.getElementById('btnCopyJson').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(mapData, null, 2));
+          showToast('Copied map JSON to clipboard!');
+        } catch {
+          showToast('Clipboard blocked — use Export JSON instead.');
+        }
+      };
+
+      document.getElementById('btnUndo').onclick = () => {
+        if (undoStack.length === 0) return;
+        redoStack.push(deepClone(mapData));
+        mapData = undoStack.pop();
+        saveDraft();
+        updateUndoButtons();
+        renderUnderlay();
+        render();
+      };
+
+      document.getElementById('btnRedo').onclick = () => {
+        if (redoStack.length === 0) return;
+        undoStack.push(deepClone(mapData));
+        mapData = redoStack.pop();
+        saveDraft();
+        updateUndoButtons();
+        renderUnderlay();
+        render();
+      };
+
+      document.getElementById('btnResetBaseline').onclick = () => {
+        if (!baselineData) return;
+        if (!confirm('Reset all local edits back to the baseline 78-zone 1992 map?')) return;
+        pushUndo();
+        mapData = deepClone(baselineData);
+        localStorage.removeItem(DRAFT_KEY);
+        selectedZoneId = null;
+        syncFrameInputs();
+        renderUnderlay();
+        render();
+        showToast('Reset to baseline 78-zone map!');
+      };
+
+      document.getElementById('btnToggleAdj').onclick = () => {
+        showAdjacency = !showAdjacency;
+        document.getElementById('btnToggleAdj').classList.toggle('cyan-active', showAdjacency);
+        render();
+      };
+
+      document.getElementById('btnToggleRotate').onclick = () => {
+        rotate90 = !rotate90;
+        document.getElementById('btnToggleRotate').classList.toggle('active', rotate90);
+        applyViewportTransform();
+        render();
+      };
+
+      document.getElementById('toolSelect').onclick = () => setTool('select');
+      document.getElementById('toolVertex').onclick = () => setTool('vertex');
+      document.getElementById('toolRiver').onclick = () => setTool('river');
+      document.getElementById('toolPaint').onclick = () => setTool('paint');
+      document.getElementById('toolMarker').onclick = () => setTool('marker');
+      document.getElementById('toolSplit').onclick = () => setTool('split');
+      document.getElementById('toolDraw').onclick = () => setTool('draw');
+      document.getElementById('toolMerge').onclick = () => setTool('merge');
+      document.getElementById('btnAddMarkerMode').onclick = () => setTool('marker');
+
+      document.getElementById('rngImgOpacity').oninput = (e) => {
+        imgOpacity = Number(e.target.value) / 100;
+        document.getElementById('lblImgOpacity').textContent = `${e.target.value}%`;
+        renderUnderlay();
+      };
+      document.getElementById('rngFillOpacity').oninput = (e) => {
+        fillOpacity = Number(e.target.value) / 100;
+        document.getElementById('lblFillOpacity').textContent = `${e.target.value}%`;
+        render();
+      };
+      document.getElementById('chkLabels').onchange = (e) => { showLabels = e.target.checked; render(); };
+      document.getElementById('chkVertices').onchange = (e) => { showVertices = e.target.checked; render(); };
+
+      document.getElementById('btnZoomIn').onclick = () => { zoom = Math.min(6, zoom * 1.25); applyViewportTransform(); };
+      document.getElementById('btnZoomOut').onclick = () => { zoom = Math.max(0.55, zoom / 1.25); applyViewportTransform(); };
+      document.getElementById('btnZoomReset').onclick = () => { zoom = 1; panX = 0; panY = 0; applyViewportTransform(); };
+
+      document.getElementById('btnToggleFrame').onclick = () => {
+        const fc = document.getElementById('frameControls');
+        fc.style.display = fc.style.display === 'none' ? 'block' : 'none';
+      };
+      document.getElementById('btnApplyFrame').onclick = () => {
+        pushUndo();
+        mapData.referenceImageFrame = {
+          imageWidth: imgNaturalW,
+          imageHeight: imgNaturalH,
+          left: Number(document.getElementById('frmLeft').value) || 0,
+          top: Number(document.getElementById('frmTop').value) || 0,
+          right: Number(document.getElementById('frmRight').value) || imgNaturalW,
+          bottom: Number(document.getElementById('frmBottom').value) || imgNaturalH,
+        };
+        saveDraft();
+        renderUnderlay();
+        showToast('Updated scan crop frame');
+      };
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) document.getElementById('btnRedo').click();
+          else document.getElementById('btnUndo').click();
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === 'v') setTool('select');
+        else if (k === '+' || k === '=') setTool('vertex');
+        else if (k === 'r') setTool('river');
+        else if (k === 'p') setTool('paint');
+        else if (k === 'k') setTool('marker');
+        else if (k === 's') setTool('split');
+        else if (k === 'd') setTool('draw');
+        else if (k === 'm') setTool('merge');
+        else if (k === 'a') document.getElementById('btnToggleAdj').click();
+        else if (k === '9') document.getElementById('btnToggleRotate').click();
+        else if (k === 'escape') { splitFirstVert = null; drawVerts = []; mergeFirstZoneId = null; setTool('select'); }
+      });
+      window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
+
+      // ==================== BOOTSTRAP ====================
+      async function init() {
+        bindInspectorInputs();
+        try {
+          const res = await fetch('./mapData.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          baselineData = await res.json();
+        } catch (err) {
+          showToast('Failed to load baseline mapData.json: ' + err.message);
+          return;
+        }
+
+        const saved = localStorage.getItem(DRAFT_KEY);
+        if (saved) {
+          try {
+            mapData = JSON.parse(saved);
+            showToast(`Restored saved local draft (${mapData.zones.length} zones)`);
+          } catch {
+            mapData = deepClone(baselineData);
+          }
+        } else {
+          mapData = deepClone(baselineData);
+          showToast(`Loaded baseline 1992 map (${mapData.zones.length} zones, ${mapData.riverEdges.length} river edges)`);
+        }
+
+        if (!mapData.customMarkers) mapData.customMarkers = [];
+        syncFrameInputs();
+        updateUndoButtons();
+        applyViewportTransform();
+        render();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
