@@ -620,6 +620,7 @@
       // Active Sub-Tool Options
       let activeRiverName = 'Stygies';
       let riverEraseMode = false;
+      let vertexDeleteMode = false;
       let activePaintAction = 'jungle';
       let activePaintStructure = 'struct_fac_ne_ash';
       let activeMarkerType = 'jungle';
@@ -930,9 +931,9 @@
           }));
         }
 
-        // 4. Interactive Edge Hit Targets (active in river & vertex tools)
+        // 4. Interactive Edge Hit Targets (active in river & vertex-insert tools)
         edgeHitLayer.innerHTML = '';
-        if (tool === 'river' || tool === 'vertex') {
+        if (tool === 'river' || (tool === 'vertex' && !vertexDeleteMode)) {
           for (const edge of topo.allUniqueEdges.values()) {
             const p1 = mapData.vertices[edge.a], p2 = mapData.vertices[edge.b];
             if (!p1 || !p2) continue;
@@ -949,8 +950,9 @@
             hit.addEventListener('mouseleave', () => hit.setAttribute('stroke', 'transparent'));
             hit.addEventListener('click', (e) => {
               e.stopPropagation();
+              if (e.altKey) return;
               if (tool === 'river') toggleRiverOnEdge(edge.a, edge.b);
-              else if (tool === 'vertex') insertVertexOnEdge(edge.a, edge.b, svgPointFromEvent(e));
+              else if (tool === 'vertex' && !vertexDeleteMode) insertVertexOnEdge(edge.a, edge.b, svgPointFromEvent(e));
             });
             edgeHitLayer.appendChild(hit);
           }
@@ -1125,36 +1127,70 @@
           const usedVerts = new Set();
           mapData.zones.forEach(z => z.ring.forEach(k => usedVerts.add(k)));
           drawVerts.forEach(k => usedVerts.add(k));
+          const isDelMode = tool === 'vertex' && vertexDeleteMode;
 
           for (const vid of usedVerts) {
             const p = mapData.vertices[vid];
             if (!p) continue;
             const isSelectedZoneVert = selectedZoneId && topo.zoneById.get(selectedZoneId)?.ring.includes(vid);
             const isSplit = splitFirstVert === vid;
-            const r = isSplit ? 6 : isSelectedZoneVert ? 4.4 : 3.2;
+            const r = isSplit ? 6 : isDelMode ? 5 : isSelectedZoneVert ? 4.4 : 3.4;
+
+            const vg = svgEl('g', {
+              style: isDelMode ? 'cursor:not-allowed' : tool === 'select' ? 'cursor:grab' : 'cursor:pointer',
+            });
+            // Larger invisible hit target so clicking/Alt+clicking vertices is always reliable
+            vg.appendChild(svgEl('circle', {
+              cx: p[0], cy: p[1], r: Math.max(8, r + 4),
+              fill: 'transparent',
+            }));
             const c = svgEl('circle', {
               cx: p[0], cy: p[1], r,
-              fill: isSplit ? '#f59e0b' : isSelectedZoneVert ? '#fde047' : '#38bdf8',
+              fill: isDelMode ? '#ef4444' : isSplit ? '#f59e0b' : isSelectedZoneVert ? '#fde047' : '#38bdf8',
               stroke: '#0f172a',
               'stroke-width': 1.1,
-              style: tool === 'select' ? 'cursor:grab' : 'cursor:pointer',
             });
-            c.addEventListener('pointerdown', (e) => {
+            vg.appendChild(c);
+
+            vg.addEventListener('mouseenter', () => {
+              c.setAttribute('r', String(r + 1.6));
+              if (isDelMode) c.setAttribute('fill', '#fca5a5');
+            });
+            vg.addEventListener('mouseleave', () => {
+              c.setAttribute('r', String(r));
+              c.setAttribute('fill', isDelMode ? '#ef4444' : isSplit ? '#f59e0b' : isSelectedZoneVert ? '#fde047' : '#38bdf8');
+            });
+            vg.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (e.altKey && (tool === 'select' || tool === 'vertex')) {
+                e.preventDefault();
+                deleteVertex(vid);
+              } else if (tool === 'vertex' && vertexDeleteMode) {
+                deleteVertex(vid);
+              }
+            });
+            vg.addEventListener('pointerdown', (e) => {
               if (e.button !== 0 || spaceDown) return;
               e.stopPropagation();
+              if (e.altKey && (tool === 'select' || tool === 'vertex')) {
+                e.preventDefault();
+                return;
+              }
+              if (tool === 'vertex' && vertexDeleteMode) {
+                e.preventDefault();
+                return;
+              }
               if (tool === 'select') {
                 draggingVertexId = vid;
                 dragDirty = false;
                 svg.setPointerCapture(e.pointerId);
-              } else if (tool === 'vertex' && e.altKey) {
-                deleteVertex(vid);
               } else if (tool === 'split') {
                 handleSplitVertexClick(vid);
               } else if (tool === 'draw') {
                 handleDrawVertexClick(vid);
               }
             });
-            verticesLayer.appendChild(c);
+            verticesLayer.appendChild(vg);
           }
         }
 
@@ -1276,7 +1312,27 @@
         subPalette.classList.remove('hidden');
 
         if (tool === 'vertex') {
-          subPalette.innerHTML = `<label>✚ Vertex Mode:</label><span>Click any edge to insert a shared bend vertex. Hold <strong>Alt + Click</strong> any vertex to remove it cleanly.</span>`;
+          const lbl = document.createElement('label');
+          lbl.textContent = '✚ Vertex Mode:';
+          subPalette.appendChild(lbl);
+
+          const insBtn = document.createElement('button');
+          insBtn.textContent = '✚ Insert Vertex (Click Edge)';
+          insBtn.className = !vertexDeleteMode ? 'active' : '';
+          insBtn.onclick = () => { vertexDeleteMode = false; renderSubPalette(); render(); };
+          subPalette.appendChild(insBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.textContent = '🗑 Delete Vertex (Click Red Dot)';
+          delBtn.className = vertexDeleteMode ? 'danger' : '';
+          delBtn.onclick = () => { vertexDeleteMode = true; renderSubPalette(); render(); };
+          subPalette.appendChild(delBtn);
+
+          const tip = document.createElement('span');
+          tip.style.color = 'var(--muted)';
+          tip.style.fontSize = '11px';
+          tip.innerHTML = 'Tip: <strong>Alt + Click</strong> any vertex also deletes it in Select or Vertex mode.';
+          subPalette.appendChild(tip);
         } else if (tool === 'river') {
           const lbl = document.createElement('label');
           lbl.textContent = '🌊 River Edge Brush (click edge to add/remove):';
@@ -1503,7 +1559,9 @@
         if (incidentRivers.length === 2 && incidentRivers[0].name === incidentRivers[1].name) {
           const o1 = incidentRivers[0].a === vid ? incidentRivers[0].b : incidentRivers[0].a;
           const o2 = incidentRivers[1].a === vid ? incidentRivers[1].b : incidentRivers[1].a;
-          if (o1 !== o2) mapData.riverEdges.push({ a: o1, b: o2, name: incidentRivers[0].name });
+          if (o1 !== o2 && !mapData.riverEdges.some(re => edgeIdUndirected(re.a, re.b) === edgeIdUndirected(o1, o2))) {
+            mapData.riverEdges.push({ a: o1, b: o2, name: incidentRivers[0].name });
+          }
         }
         touching.forEach(z => { z.ring = z.ring.filter(k => k !== vid); });
         delete mapData.vertices[vid];
