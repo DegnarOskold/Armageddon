@@ -8,31 +8,59 @@ export interface AudioSettings {
   autoCycleTracks: boolean;
 }
 
-const STORAGE_KEY = 'armageddon92_audio_settings_v1';
+const STORAGE_KEY = 'armageddon92_audio_settings_v2';
+const LEGACY_STORAGE_KEY_V1 = 'armageddon92_audio_settings_v1';
+
+const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
+  sfxEnabled: true,
+  musicEnabled: true,
+  currentTrackIndex: 0,
+  autoCycleTracks: true,
+};
 
 export function loadAudioSettings(): AudioSettings {
   try {
     if (typeof localStorage === 'undefined') {
-      return { sfxEnabled: true, musicEnabled: true, currentTrackIndex: 0, autoCycleTracks: false };
+      return { ...DEFAULT_AUDIO_SETTINGS };
     }
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { sfxEnabled: true, musicEnabled: true, currentTrackIndex: 0, autoCycleTracks: false };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : true,
+        musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : true,
+        currentTrackIndex:
+          typeof parsed.currentTrackIndex === 'number' &&
+          parsed.currentTrackIndex >= 0 &&
+          parsed.currentTrackIndex < MARTIAL_SOUNDTRACKS.length
+            ? parsed.currentTrackIndex
+            : 0,
+        autoCycleTracks: typeof parsed.autoCycleTracks === 'boolean' ? parsed.autoCycleTracks : true,
+      };
     }
-    const parsed = JSON.parse(raw);
-    return {
-      sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : true,
-      musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : true,
-      currentTrackIndex:
-        typeof parsed.currentTrackIndex === 'number' &&
-        parsed.currentTrackIndex >= 0 &&
-        parsed.currentTrackIndex < MARTIAL_SOUNDTRACKS.length
-          ? parsed.currentTrackIndex
-          : 0,
-      autoCycleTracks: typeof parsed.autoCycleTracks === 'boolean' ? parsed.autoCycleTracks : false,
-    };
+
+    // Migrate v1 settings while adopting the new default autoCycleTracks: true
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY_V1);
+    if (legacyRaw) {
+      const parsed = JSON.parse(legacyRaw);
+      const migrated: AudioSettings = {
+        sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : true,
+        musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : true,
+        currentTrackIndex:
+          typeof parsed.currentTrackIndex === 'number' &&
+          parsed.currentTrackIndex >= 0 &&
+          parsed.currentTrackIndex < MARTIAL_SOUNDTRACKS.length
+            ? parsed.currentTrackIndex
+            : 0,
+        autoCycleTracks: true,
+      };
+      saveAudioSettings(migrated);
+      return migrated;
+    }
+
+    return { ...DEFAULT_AUDIO_SETTINGS };
   } catch {
-    return { sfxEnabled: true, musicEnabled: true, currentTrackIndex: 0, autoCycleTracks: false };
+    return { ...DEFAULT_AUDIO_SETTINGS };
   }
 }
 
@@ -219,10 +247,10 @@ class ArmageddonAudioEngine {
 
   private scheduleAhead(): void {
     if (!this.ctx || !this.settings.musicEnabled || this.ctx.state !== 'running') return;
-    const track = MARTIAL_SOUNDTRACKS[this.settings.currentTrackIndex];
-    const stepDuration = 60 / track.bpm / 2; // eighth-note grid
 
     while (this.nextStepTime < this.ctx.currentTime + 0.18) {
+      const track = MARTIAL_SOUNDTRACKS[this.settings.currentTrackIndex];
+      const stepDuration = 60 / track.bpm / 2; // eighth-note grid
       this.scheduleStep(track, this.currentStep, this.nextStepTime, stepDuration);
       this.nextStepTime += stepDuration;
       this.currentStep++;
