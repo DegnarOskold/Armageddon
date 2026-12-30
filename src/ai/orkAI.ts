@@ -91,13 +91,21 @@ export function chooseOrkStrategyCards(
 /**
  * Executes an entire Ork Movement Phase and returns updated state + emitted replay events.
  */
-function runOrkMovementPhase(state: GameState): { state: GameState; events: TurnEvent[] } {
+function runOrkMovementPhase(state: GameState): {
+  state: GameState;
+  events: TurnEvent[];
+  states: GameState[];
+} {
   const events: TurnEvent[] = [];
+  const states: GameState[] = [];
 
   // 1. Deploy staged 2nd-wave northern Ork counters onto open Ork Supply Areas
   const waveRes = deployOrkNorthernWave(state);
   let cur = waveRes.state;
-  events.push(...waveRes.events);
+  for (const evt of waveRes.events) {
+    events.push(evt);
+    states.push(cur);
+  }
 
   // 2. Move Ork combat units from south-to-north (frontline pushes first, opening space behind them!)
   const orkUnits = Object.values(cur.counters)
@@ -153,6 +161,7 @@ function runOrkMovementPhase(state: GameState): { state: GameState; events: Turn
       if (res) {
         cur = res.state;
         events.push(res.event);
+        states.push(cur);
       }
     }
   }
@@ -176,11 +185,12 @@ function runOrkMovementPhase(state: GameState): { state: GameState; events: Turn
       if (res) {
         cur = res.state;
         events.push(res.event);
+        states.push(cur);
       }
     }
   }
 
-  return { state: cur, events };
+  return { state: cur, events, states };
 }
 
 /**
@@ -266,13 +276,17 @@ function considerOrkSpecialCard(
 function runOrkCombatPhase(
   state: GameState,
   rng: () => number
-): { state: GameState; events: TurnEvent[] } {
+): { state: GameState; events: TurnEvent[]; states: GameState[] } {
   const events: TurnEvent[] = [];
+  const states: GameState[] = [];
 
   // 1. Consider playing a Special Card to empower this Combat Phase
   const cardRes = considerOrkSpecialCard(state, rng);
   let cur = cardRes.state;
-  events.push(...cardRes.events);
+  for (const evt of cardRes.events) {
+    events.push(evt);
+    states.push(cur);
+  }
 
   const minEvThreshold = cur.difficulty === 'skirmish' ? -1.5 : cur.difficulty === 'warboss' ? 1.5 : 2.5;
 
@@ -342,7 +356,10 @@ function runOrkCombatPhase(
     if (!combatRes) break;
 
     cur = combatRes.state;
-    events.push(...combatRes.events);
+    for (const evt of combatRes.events) {
+      events.push(evt);
+      states.push(cur);
+    }
 
     // Handle Ork Advance-After-Combat (advance strongest Move 2+ counters + Ghazghkull into vacated area!)
     if (cur.pendingAdvance && cur.pendingAdvance.faction === 'ork') {
@@ -370,23 +387,31 @@ function runOrkCombatPhase(
       const prevLogLen = cur.eventLog.length;
       cur = resolvePendingAdvance(cur, chosen);
       if (cur.eventLog.length > prevLogLen) {
-        events.push(...cur.eventLog.slice(prevLogLen));
+        for (const evt of cur.eventLog.slice(prevLogLen)) {
+          events.push(evt);
+          states.push(cur);
+        }
       }
     }
   }
 
-  return { state: cur, events };
+  return { state: cur, events, states };
 }
 
 /**
  * Executes an entire Ork Build Phase: rebuilds floor(Ork-garrisoned Smoking Ruins / 2) eliminated units.
  */
-function runOrkBuildPhase(state: GameState): { state: GameState; events: TurnEvent[] } {
+function runOrkBuildPhase(state: GameState): {
+  state: GameState;
+  events: TurnEvent[];
+  states: GameState[];
+} {
   let cur = state;
   const events: TurnEvent[] = [];
+  const states: GameState[] = [];
   const allowance = getOrkRebuildAllowance(cur);
 
-  if (allowance <= 0) return { state: cur, events };
+  if (allowance <= 0) return { state: cur, events, states };
 
   const eliminatedOrks = Object.values(cur.counters)
     .filter(
@@ -417,30 +442,33 @@ function runOrkBuildPhase(state: GameState): { state: GameState; events: TurnEve
     if (res) {
       cur = res.state;
       events.push(res.event);
+      states.push(cur);
       rebuiltCount++;
     }
   }
 
-  return { state: cur, events };
+  return { state: cur, events, states };
 }
 
 /**
  * Executes a complete Ork Action Segment (Phase 0 + Phase 1 + Supply Check -> Next Segment)
- * and captures a full ordered list of replay events for the animated Ork Turn Replay UI!
+ * and captures a full ordered list of replay events + live board snapshots for animated Ork Turn Replay!
  */
 export function executeOrkActionSegment(
   state: GameState,
   rng: () => number = Math.random
-): { state: GameState; replayEvents: TurnEvent[] } {
+): { state: GameState; replayEvents: TurnEvent[]; replayStates: GameState[] } {
   if (state.activeFaction !== 'ork') {
-    return { state, replayEvents: [] };
+    return { state, replayEvents: [], replayStates: [] };
   }
 
   const replayEvents: TurnEvent[] = [];
+  const replayStates: GameState[] = [];
   // Include the card reveal event if it was the last event pushed upon entering this segment
   const lastEvt = state.eventLog[state.eventLog.length - 1];
   if (lastEvt && lastEvt.type === 'AI_CARD_REVEAL') {
     replayEvents.push(lastEvt);
+    replayStates.push(state);
   }
 
   let cur = state;
@@ -453,20 +481,26 @@ export function executeOrkActionSegment(
       const res = runOrkMovementPhase(cur);
       cur = res.state;
       replayEvents.push(...res.events);
+      replayStates.push(...res.states);
     } else if (cur.currentPhase === 'combat') {
       const res = runOrkCombatPhase(cur, rng);
       cur = res.state;
       replayEvents.push(...res.events);
+      replayStates.push(...res.states);
     } else if (cur.currentPhase === 'build') {
       const res = runOrkBuildPhase(cur);
       cur = res.state;
       replayEvents.push(...res.events);
+      replayStates.push(...res.states);
     }
 
     const adv = advancePhaseOrSegment(cur, rng);
     cur = adv.state;
-    replayEvents.push(...adv.supplyEvents);
+    for (const se of adv.supplyEvents) {
+      replayEvents.push(se);
+      replayStates.push(cur);
+    }
   }
 
-  return { state: cur, replayEvents };
+  return { state: cur, replayEvents, replayStates };
 }

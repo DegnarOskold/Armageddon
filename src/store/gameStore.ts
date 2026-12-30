@@ -147,6 +147,7 @@ interface GameStore {
 
   // Ork AI Replay Queue
   aiReplayEvents: TurnEvent[];
+  aiReplayStates: GameState[];
   aiReplayIndex: number;
   aiReplaySpeed: 1 | 2;
   pendingPostAiState: GameState | null;
@@ -289,11 +290,12 @@ export const useGameStore = create<GameStore>((set, get) => {
     ) {
       const aiRes = executeOrkActionSegment(checked);
       set({
-        gameState: checked,
+        gameState: aiRes.replayStates[0] ?? checked,
         savedCampaignSummary: checked.mode === 'campaign' ? getSummary(checked) : get().savedCampaignSummary,
         completedTutorials,
         tutorialCompleteModal: tutorialComplete,
         aiReplayEvents: aiRes.replayEvents,
+        aiReplayStates: aiRes.replayStates,
         aiReplayIndex: 0,
         pendingPostAiState: aiRes.state,
         isReplayingAi: true,
@@ -352,6 +354,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     logOpen: false,
 
     aiReplayEvents: [],
+    aiReplayStates: [],
     aiReplayIndex: 0,
     aiReplaySpeed: 1,
     pendingPostAiState: null,
@@ -1047,7 +1050,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
 
     stepAiReplay: () => {
-      const { aiReplayEvents, aiReplayIndex, pendingPostAiState } = get();
+      const { aiReplayEvents, aiReplayStates, aiReplayIndex, pendingPostAiState } = get();
       const nextIdx = aiReplayIndex + 1;
       if (nextIdx >= aiReplayEvents.length) {
         if (pendingPostAiState) {
@@ -1059,12 +1062,13 @@ export const useGameStore = create<GameStore>((set, get) => {
           set({
             isReplayingAi: false,
             aiReplayEvents: [],
+            aiReplayStates: [],
             aiReplayIndex: 0,
             pendingPostAiState: null,
           });
           commitState(pendingPostAiState, { movementUndoSnapshot: snap });
         } else {
-          set({ isReplayingAi: false });
+          set({ isReplayingAi: false, aiReplayStates: [] });
         }
         return;
       }
@@ -1086,7 +1090,10 @@ export const useGameStore = create<GameStore>((set, get) => {
         }
       }
 
-      set({ aiReplayIndex: nextIdx });
+      set({
+        aiReplayIndex: nextIdx,
+        gameState: aiReplayStates[nextIdx] ?? get().gameState,
+      });
     },
 
     skipAiReplay: () => {
@@ -1101,12 +1108,13 @@ export const useGameStore = create<GameStore>((set, get) => {
         set({
           isReplayingAi: false,
           aiReplayEvents: [],
+          aiReplayStates: [],
           aiReplayIndex: 0,
           pendingPostAiState: null,
         });
         commitState(pendingPostAiState, { movementUndoSnapshot: snap });
       } else {
-        set({ isReplayingAi: false });
+        set({ isReplayingAi: false, aiReplayStates: [] });
       }
     },
 
