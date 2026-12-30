@@ -282,6 +282,31 @@ export const MainMenu: React.FC = () => {
               Select <ChevronRight className="w-3.5 h-3.5" />
             </span>
           </button>
+
+          <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px] font-mono text-slate-500">
+            <span>Map v4 • 83 Zones</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.unregister()));
+                  }
+                  if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                  }
+                } catch {
+                  // ignore cache errors
+                }
+                window.location.reload();
+              }}
+              className="text-sky-400 hover:text-sky-300 underline underline-offset-2"
+            >
+              Force Refresh App
+            </button>
+          </div>
         </footer>
       </div>
     </div>
