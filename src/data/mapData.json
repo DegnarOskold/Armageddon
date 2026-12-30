@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "referenceImageFrame": {
     "imageWidth": 2000,
     "imageHeight": 1970,
@@ -864,6 +864,14 @@
     "v228": [
       121,
       460.9
+    ],
+    "v229": [
+      484.2,
+      918
+    ],
+    "v230": [
+      449.4,
+      897
     ]
   },
   "zones": [
@@ -1487,8 +1495,8 @@
       "initialStructureId": "struct_hive_helsreach",
       "supplyFaction": "imperial",
       "ring": [
-        "in9",
-        "in12",
+        "v230",
+        "v229",
         "in11",
         "v169",
         "in10",
