@@ -12,9 +12,14 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { AREA_BY_ID, MAP_AREAS } from '../data/map';
-import { COUNTER_BY_ID, getEffectiveStats } from '../data/counters';
+import {
+  COUNTER_BY_ID,
+  IMPERIAL_BUILD_CATEGORIES,
+  getEffectiveStats,
+} from '../data/counters';
 import { CRT_RESULT_INFO } from '../data/crt';
 import { SPECIAL_CARD_BY_ID } from '../data/cards';
+import { getAvailableImperialPoolUnits } from '../engine/production';
 import {
   getCombatUnitsInArea,
   getCountersInArea,
@@ -68,6 +73,15 @@ export const BottomDock: React.FC = () => {
   } = useGameStore();
 
   const [selectedAdvanceIds, setSelectedAdvanceIds] = useState<string[]>([]);
+  const [confirmEndBuildOpen, setConfirmEndBuildOpen] = useState(false);
+
+  useEffect(() => {
+    setConfirmEndBuildOpen(false);
+  }, [
+    gameState?.currentPhase,
+    gameState?.activeFaction,
+    gameState?.hasShiftedProductionThisPhase,
+  ]);
 
   useEffect(() => {
     if (gameState?.pendingAdvance) {
@@ -837,7 +851,18 @@ export const BottomDock: React.FC = () => {
         <button
           type="button"
           disabled={hasBlockingPending || gameState.activeFaction !== 'imperial'}
-          onClick={endCurrentPhase}
+          onClick={() => {
+            const hasUnspentImperialBp =
+              gameState.activeFaction === 'imperial' &&
+              gameState.currentPhase === 'build' &&
+              !gameState.hasShiftedProductionThisPhase &&
+              gameState.buildPointsRemainingThisPhase > 0;
+            if (hasUnspentImperialBp) {
+              setConfirmEndBuildOpen(true);
+            } else {
+              endCurrentPhase();
+            }
+          }}
           className={`px-4 py-2.5 rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md transition ${
             hasBlockingPending || gameState.activeFaction !== 'imperial'
               ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
@@ -849,6 +874,91 @@ export const BottomDock: React.FC = () => {
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Unspent Build Points Warning Dialog when Ending Build Phase */}
+      {confirmEndBuildOpen &&
+        gameState.activeFaction === 'imperial' &&
+        gameState.currentPhase === 'build' &&
+        !gameState.hasShiftedProductionThisPhase &&
+        gameState.buildPointsRemainingThisPhase > 0 && (() => {
+          const affordableCount = IMPERIAL_BUILD_CATEGORIES.filter(
+            (cat) =>
+              cat.cost <= gameState.buildPointsRemainingThisPhase &&
+              getAvailableImperialPoolUnits(gameState, cat.category).length > 0
+          ).length;
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="end-build-unspent-bp-title"
+            >
+              <div className="w-full max-w-sm rounded-2xl border border-amber-400/70 bg-slate-950 shadow-2xl p-4 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="p-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 shrink-0">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3
+                      id="end-build-unspent-bp-title"
+                      className="font-display font-black text-sm text-amber-100 uppercase tracking-wide"
+                    >
+                      Unspent Build Points ({gameState.buildPointsRemainingThisPhase} BP)
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      You still have{' '}
+                      <strong className="text-amber-300">
+                        {gameState.buildPointsRemainingThisPhase} BP
+                      </strong>{' '}
+                      unspent this Build Phase. Ending the Build Phase now will advance the
+                      Production Track and forfeit unused Build Points.
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400">
+                      {affordableCount > 0
+                        ? `${affordableCount} unit type${
+                            affordableCount === 1 ? '' : 's'
+                          } can still be ordered in the Manufactorum.`
+                        : `No units left in the pool cost ${gameState.buildPointsRemainingThisPhase} BP or less.`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmEndBuildOpen(false);
+                      setBuildDrawerOpen(true);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow active:scale-95"
+                  >
+                    <Factory className="w-4 h-4" />
+                    Open Build Drawer
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmEndBuildOpen(false)}
+                      className="py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold active:scale-95"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmEndBuildOpen(false);
+                        endCurrentPhase();
+                      }}
+                      className="py-2 rounded-xl border border-red-500/50 bg-red-950/70 hover:bg-red-900/70 text-red-200 text-xs font-bold active:scale-95"
+                    >
+                      End Build Anyway
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
     </section>
   );
 };

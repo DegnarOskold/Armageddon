@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Factory, X, ArrowRight, MapPin, Undo2, Sparkles, Check } from 'lucide-react';
+import {
+  Factory,
+  X,
+  ArrowRight,
+  MapPin,
+  Undo2,
+  Sparkles,
+  Check,
+  AlertTriangle,
+} from 'lucide-react';
 import { COUNTER_BY_ID, IMPERIAL_BUILD_CATEGORIES } from '../data/counters';
 import {
   getAvailableImperialPoolUnits,
@@ -23,10 +32,17 @@ export const BuildDrawer: React.FC = () => {
 
   // First-tap counter preview state (tap category -> inspect counter stats -> tap counter again to build or X to cancel)
   const [previewCategory, setPreviewCategory] = useState<UnitCategory | null>(null);
+  // Confirmation dialog state when player tries to advance track (or deploy READY) with unspent BP
+  const [unspentBpConfirm, setUnspentBpConfirm] = useState<
+    { mode: 'advance' } | { mode: 'deploy'; counterId: string } | null
+  >(null);
 
   useEffect(() => {
-    if (!buildDrawerOpen) setPreviewCategory(null);
-  }, [buildDrawerOpen]);
+    if (!buildDrawerOpen || gameState?.hasShiftedProductionThisPhase) {
+      setPreviewCategory(null);
+      setUnspentBpConfirm(null);
+    }
+  }, [buildDrawerOpen, gameState?.hasShiftedProductionThisPhase]);
 
   if (!buildDrawerOpen || !gameState) return null;
 
@@ -36,6 +52,17 @@ export const BuildDrawer: React.FC = () => {
   const pendingBuilds = !gameState.hasShiftedProductionThisPhase
     ? gameState.purchasedThisBuildPhase ?? []
     : [];
+  const hasUnspentBp =
+    isBuildPhase &&
+    !gameState.hasShiftedProductionThisPhase &&
+    gameState.buildPointsRemainingThisPhase > 0;
+  const affordableCategoryCount = hasUnspentBp
+    ? IMPERIAL_BUILD_CATEGORIES.filter(
+        (cat) =>
+          cat.cost <= gameState.buildPointsRemainingThisPhase &&
+          getAvailableImperialPoolUnits(gameState, cat.category).length > 0
+      ).length
+    : 0;
 
   // Resolve the currently previewed counter from pool (if any)
   const previewCatDef = previewCategory
@@ -61,6 +88,26 @@ export const BuildDrawer: React.FC = () => {
       gameState.buildPointsRemainingThisPhase - (previewCatDef?.cost ?? 0);
     if (previewPool.length <= 1 || remainingBp < (previewCatDef?.cost ?? 999)) {
       setPreviewCategory(null);
+    }
+  };
+
+  const handleRequestAdvanceTrack = () => {
+    setPreviewCategory(null);
+    if (hasUnspentBp) {
+      setUnspentBpConfirm({ mode: 'advance' });
+    } else {
+      shiftProductionTrack();
+    }
+  };
+
+  const handleConfirmUnspentBpProceed = () => {
+    const pending = unspentBpConfirm;
+    setUnspentBpConfirm(null);
+    if (!pending) return;
+    if (pending.mode === 'advance') {
+      shiftProductionTrack();
+    } else {
+      startDeployReadyUnit(pending.counterId);
     }
   };
 
@@ -104,10 +151,7 @@ export const BuildDrawer: React.FC = () => {
               {isBuildPhase && !gameState.hasShiftedProductionThisPhase && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setPreviewCategory(null);
-                    shiftProductionTrack();
-                  }}
+                  onClick={handleRequestAdvanceTrack}
                   className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] uppercase flex items-center gap-1 shadow active:scale-95"
                 >
                   {pendingBuilds.length > 0 ? 'Commit & Advance' : 'Advance Track'}{' '}
@@ -231,7 +275,13 @@ export const BuildDrawer: React.FC = () => {
                       instance={gameState.counters[id]}
                       size="sm"
                       onClick={() => {
-                        if (isBuildPhase) startDeployReadyUnit(id);
+                        if (!isBuildPhase) return;
+                        if (hasUnspentBp) {
+                          setPreviewCategory(null);
+                          setUnspentBpConfirm({ mode: 'deploy', counterId: id });
+                        } else {
+                          startDeployReadyUnit(id);
+                        }
                       }}
                     />
                   ))}
@@ -398,6 +448,81 @@ export const BuildDrawer: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Unspent Build Points Warning Dialog */}
+      {unspentBpConfirm && hasUnspentBp && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="drawer-unspent-bp-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-amber-400/70 bg-slate-950 shadow-2xl p-4 space-y-3">
+            <div className="flex items-start gap-2.5">
+              <div className="p-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3
+                  id="drawer-unspent-bp-title"
+                  className="font-display font-black text-sm text-amber-100 uppercase tracking-wide"
+                >
+                  Unspent Build Points ({gameState.buildPointsRemainingThisPhase} BP)
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {unspentBpConfirm.mode === 'advance' ? (
+                    <>
+                      You still have{' '}
+                      <strong className="text-amber-300">
+                        {gameState.buildPointsRemainingThisPhase} BP
+                      </strong>{' '}
+                      unused this Build Phase. Advancing the Production Track locks new orders and
+                      forfeits any unspent Build Points.
+                    </>
+                  ) : (
+                    <>
+                      You still have{' '}
+                      <strong className="text-amber-300">
+                        {gameState.buildPointsRemainingThisPhase} BP
+                      </strong>{' '}
+                      unused. Deploying{' '}
+                      <strong className="text-white">
+                        {COUNTER_BY_ID[unspentBpConfirm.counterId]?.shortName}
+                      </strong>{' '}
+                      now will automatically advance the Production Track and forfeit any unspent
+                      Build Points.
+                    </>
+                  )}
+                </p>
+                <p className="text-[11px] font-mono text-slate-400">
+                  {affordableCategoryCount > 0
+                    ? `${affordableCategoryCount} unit type${
+                        affordableCategoryCount === 1 ? '' : 's'
+                      } can still be ordered with your remaining BP.`
+                    : `No units left in the pool cost ${gameState.buildPointsRemainingThisPhase} BP or less.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setUnspentBpConfirm(null)}
+                className="py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider active:scale-95 shadow"
+              >
+                Go Back
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmUnspentBpProceed}
+                className="py-2.5 rounded-xl border border-red-500/50 bg-red-950/70 hover:bg-red-900/70 text-red-200 font-bold text-xs active:scale-95"
+              >
+                {unspentBpConfirm.mode === 'advance' ? 'Advance Anyway' : 'Deploy Anyway'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
