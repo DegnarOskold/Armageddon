@@ -19,7 +19,9 @@ export const TopHud: React.FC = () => {
   const ghazgAlive = gameState.counters['ork_ghazghkull']?.location !== 'eliminated';
 
   const phaseLabel =
-    gameState.segment === 'strategy'
+    gameState.segment === 'setup'
+      ? 'FREE SETUP'
+      : gameState.segment === 'strategy'
       ? 'STRATEGY'
       : gameState.segment === 'game_over'
       ? 'COMPLETE'

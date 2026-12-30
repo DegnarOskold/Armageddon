@@ -57,6 +57,7 @@ export const MainMenu: React.FC = () => {
   } = useGameStore();
 
   const [difficulty, setDifficulty] = useState<AIDifficulty>('warboss');
+  const [setupMode, setSetupMode] = useState<'default' | 'free'>('default');
   const currentTrack = MARTIAL_SOUNDTRACKS[audio.currentTrackIndex];
 
   return (
@@ -111,7 +112,7 @@ export const MainMenu: React.FC = () => {
             </button>
           )}
 
-          {/* New Campaign Card + AI Difficulty Selector */}
+          {/* New Campaign Card + AI Difficulty + Setup Mode Selector */}
           <div className="rounded-2xl border border-slate-700/90 bg-slate-900/85 p-3.5 space-y-3 shadow-xl">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -141,13 +142,54 @@ export const MainMenu: React.FC = () => {
               ))}
             </div>
 
+            {/* Imperial Starting Setup Mode Toggle */}
+            <div className="space-y-1.5 pt-1 border-t border-slate-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                Imperial Starting Deployment
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSetupMode('default')}
+                  className={`px-3 py-2 rounded-xl border text-left transition ${
+                    setupMode === 'default'
+                      ? 'bg-blue-500/20 border-blue-400 text-blue-100'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="font-bold text-xs text-slate-100">Default (1992)</div>
+                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                    Historical border &amp; Hive garrisons
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSetupMode('free')}
+                  className={`px-3 py-2 rounded-xl border text-left transition ${
+                    setupMode === 'free'
+                      ? 'bg-blue-500/20 border-blue-400 text-blue-100'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="font-bold text-xs text-slate-100">Free Setup</div>
+                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                    Place your 30 starting units manually
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <button
               type="button"
-              onClick={() => startNewCampaign(difficulty)}
+              onClick={() => startNewCampaign(difficulty, setupMode)}
               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-display font-black text-sm tracking-wider uppercase shadow-lg shadow-amber-900/40 active:scale-[0.98] transition flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
-              {savedCampaignSummary ? 'Start New Campaign' : 'Deploy to Armageddon'}
+              {setupMode === 'free'
+                ? 'Start Free Setup'
+                : savedCampaignSummary
+                ? 'Start New Campaign'
+                : 'Deploy to Armageddon'}
             </button>
           </div>
 

@@ -2,13 +2,23 @@ import { create } from 'zustand';
 import {
   AIDifficulty,
   CRTResult,
+  CampaignSetupMode,
   GameState,
   OddsColumn,
   SpecialCardId,
   StrategyCardId,
   TurnEvent,
 } from '../engine/types';
-import { createCampaignState } from '../data/setup';
+import {
+  autoFillRemainingFreeSetup,
+  createCampaignState,
+  finishFreeSetup,
+  getFreeSetupTrayCounterIds,
+  getLegalFreeSetupAreas,
+  placeFreeSetupCounter,
+  resetFreeSetup,
+  unplaceFreeSetupCounter,
+} from '../data/setup';
 import { TUTORIAL_BY_ID } from '../data/tutorials';
 import {
   moveCounters,
@@ -20,6 +30,8 @@ import {
 } from '../engine/rules';
 import {
   advanceProductionTrack,
+  cancelAllImperialPurchases,
+  cancelImperialPurchase,
   deployReadyImperialUnit,
   purchaseImperialUnit,
 } from '../engine/production';
@@ -30,7 +42,7 @@ import { audioEngine, AudioSettings } from '../audio/audioEngine';
 
 export type AppScreen = 'menu' | 'rules' | 'tutorials' | 'game';
 
-const CAMPAIGN_SAVE_KEY = 'armageddon92_campaign_save_v3';
+const CAMPAIGN_SAVE_KEY = 'armageddon92_campaign_save_v4';
 const TUTORIAL_DONE_KEY = 'armageddon92_tutorials_done_v1';
 
 function loadSavedCampaign(): GameState | null {
@@ -107,6 +119,7 @@ interface GameStore {
   combatAttackerAreaIds: string[];
   pendingSpecialCardId: SpecialCardId | null;
   deployingReadyCounterId: string | null;
+  selectedSetupCounterId: string | null;
   lastCombatDisplay: CombatDiceDisplay | null;
   dantePendingCombat: {
     preState: GameState;
@@ -122,6 +135,7 @@ interface GameStore {
   movementUndoSnapshot: GameState | null;
 
   // Modals & Drawers
+  strategyModalMinimized: boolean;
   buildDrawerOpen: boolean;
   specialCardTrayOpen: boolean;
   codexOpen: boolean;
@@ -140,10 +154,18 @@ interface GameStore {
 
   // Navigation actions
   setScreen: (screen: AppScreen) => void;
-  startNewCampaign: (difficulty: AIDifficulty) => void;
+  startNewCampaign: (difficulty: AIDifficulty, setupMode?: CampaignSetupMode) => void;
   resumeCampaign: () => void;
   startTutorial: (tutorialId: string) => void;
   returnToMenu: () => void;
+
+  // Free Setup actions
+  selectSetupCounter: (counterId: string | null) => void;
+  placeSetupCounterTo: (areaId: string) => void;
+  pickupSetupCounter: (counterId: string) => void;
+  autoFillSetup: () => void;
+  resetSetup: () => void;
+  completeFreeSetup: () => void;
 
   // Audio actions
   toggleSfx: () => void;
@@ -154,6 +176,7 @@ interface GameStore {
   setAudioModalOpen: (open: boolean) => void;
 
   // Drawer / Modal toggles
+  setStrategyModalMinimized: (minimized: boolean) => void;
   setBuildDrawerOpen: (open: boolean) => void;
   setSpecialCardTrayOpen: (open: boolean) => void;
   setCodexOpen: (open: boolean) => void;
@@ -175,6 +198,8 @@ interface GameStore {
   confirmAdvance: (counterIds: string[]) => void;
 
   buyImperialUnit: (counterId: string) => void;
+  cancelPendingBuild: (counterId: string) => void;
+  cancelAllPendingBuilds: () => void;
   shiftProductionTrack: () => void;
   startDeployReadyUnit: (counterId: string | null) => void;
   deployReadyUnitTo: (areaId: string) => void;
@@ -254,6 +279,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     // Check if Ork AI needs to run automatically!
     if (
       !tutorialComplete &&
+      checked.segment !== 'setup' &&
       checked.segment !== 'strategy' &&
       checked.segment !== 'game_over' &&
       checked.activeFaction === 'ork'
@@ -290,6 +316,9 @@ export const useGameStore = create<GameStore>((set, get) => {
       savedCampaignSummary: checked.mode === 'campaign' ? getSummary(checked) : get().savedCampaignSummary,
       completedTutorials,
       tutorialCompleteModal: tutorialComplete || get().tutorialCompleteModal,
+      ...(checked.segment === 'strategy' && get().gameState?.segment !== 'strategy'
+        ? { strategyModalMinimized: false }
+        : {}),
       ...extra,
     });
   };
@@ -307,10 +336,12 @@ export const useGameStore = create<GameStore>((set, get) => {
     combatAttackerAreaIds: [],
     pendingSpecialCardId: null,
     deployingReadyCounterId: null,
+    selectedSetupCounterId: null,
     lastCombatDisplay: null,
     dantePendingCombat: null,
     movementUndoSnapshot: null,
 
+    strategyModalMinimized: false,
     buildDrawerOpen: false,
     specialCardTrayOpen: false,
     codexOpen: false,
@@ -331,10 +362,11 @@ export const useGameStore = create<GameStore>((set, get) => {
       set({ screen });
     },
 
-    startNewCampaign: (difficulty) => {
+    startNewCampaign: (difficulty, setupMode = 'default') => {
       audioEngine.unlock();
       audioEngine.playSfx('card');
-      const fresh = createCampaignState(difficulty);
+      const fresh = createCampaignState(difficulty, Math.random, setupMode);
+      const firstTrayId = setupMode === 'free' ? getFreeSetupTrayCounterIds(fresh)[0] ?? null : null;
       saveCampaign(fresh);
       set({
         screen: 'game',
@@ -347,9 +379,11 @@ export const useGameStore = create<GameStore>((set, get) => {
         combatAttackerAreaIds: [],
         pendingSpecialCardId: null,
         deployingReadyCounterId: null,
+        selectedSetupCounterId: firstTrayId,
         lastCombatDisplay: null,
         dantePendingCombat: null,
         movementUndoSnapshot: null,
+        strategyModalMinimized: false,
         isReplayingAi: false,
         aiReplayEvents: [],
         pendingPostAiState: null,
@@ -364,6 +398,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       audioEngine.playSfx('click');
       const loaded = loadSavedCampaign();
       if (!loaded) return;
+      const firstTrayId =
+        loaded.segment === 'setup' ? getFreeSetupTrayCounterIds(loaded)[0] ?? null : null;
       set({
         screen: 'game',
         gameState: loaded,
@@ -374,11 +410,73 @@ export const useGameStore = create<GameStore>((set, get) => {
         combatAttackerAreaIds: [],
         pendingSpecialCardId: null,
         deployingReadyCounterId: null,
+        selectedSetupCounterId: firstTrayId,
         lastCombatDisplay: null,
         dantePendingCombat: null,
+        strategyModalMinimized: false,
         isReplayingAi: false,
         aiReplayEvents: [],
         pendingPostAiState: null,
+      });
+    },
+
+    selectSetupCounter: (counterId) => {
+      audioEngine.playSfx('select');
+      set({ selectedSetupCounterId: counterId });
+    },
+
+    placeSetupCounterTo: (areaId) => {
+      const { gameState, selectedSetupCounterId } = get();
+      if (!gameState || gameState.segment !== 'setup' || !selectedSetupCounterId) return;
+      const next = placeFreeSetupCounter(gameState, selectedSetupCounterId, areaId);
+      if (!next) return;
+      audioEngine.playSfx('move');
+      const remaining = getFreeSetupTrayCounterIds(next);
+      commitState(next, {
+        selectedSetupCounterId: remaining[0] ?? null,
+        selectedAreaId: areaId,
+      });
+    },
+
+    pickupSetupCounter: (counterId) => {
+      const { gameState } = get();
+      if (!gameState || gameState.segment !== 'setup') return;
+      const next = unplaceFreeSetupCounter(gameState, counterId);
+      if (!next) return;
+      audioEngine.playSfx('click');
+      commitState(next, { selectedSetupCounterId: counterId });
+    },
+
+    autoFillSetup: () => {
+      const { gameState } = get();
+      if (!gameState || gameState.segment !== 'setup') return;
+      audioEngine.playSfx('build');
+      const next = autoFillRemainingFreeSetup(gameState);
+      commitState(next, { selectedSetupCounterId: null });
+    },
+
+    resetSetup: () => {
+      const { gameState } = get();
+      if (!gameState || gameState.segment !== 'setup') return;
+      audioEngine.playSfx('click');
+      const next = resetFreeSetup(gameState);
+      const firstTrayId = getFreeSetupTrayCounterIds(next)[0] ?? null;
+      commitState(next, {
+        selectedSetupCounterId: firstTrayId,
+        selectedAreaId: null,
+      });
+    },
+
+    completeFreeSetup: () => {
+      const { gameState } = get();
+      if (!gameState || gameState.segment !== 'setup') return;
+      const next = finishFreeSetup(gameState);
+      if (!next) return;
+      audioEngine.playSfx('card');
+      commitState(next, {
+        selectedSetupCounterId: null,
+        selectedAreaId: null,
+        strategyModalMinimized: false,
       });
     },
 
@@ -467,6 +565,11 @@ export const useGameStore = create<GameStore>((set, get) => {
       set({ audioModalOpen: open });
     },
 
+    setStrategyModalMinimized: (minimized) => {
+      audioEngine.playSfx('click');
+      set({ strategyModalMinimized: minimized });
+    },
+
     setBuildDrawerOpen: (open) => {
       audioEngine.playSfx('click');
       set({ buildDrawerOpen: open, specialCardTrayOpen: false });
@@ -494,10 +597,32 @@ export const useGameStore = create<GameStore>((set, get) => {
         gameState,
         pendingSpecialCardId,
         deployingReadyCounterId,
+        selectedSetupCounterId,
         selectedMoveCounterIds,
         isReplayingAi,
       } = get();
       if (!gameState || isReplayingAi) return;
+
+      // 0. Free Setup Phase: tapping a legal Imperial area places the selected setup counter!
+      if (gameState.segment === 'setup') {
+        if (selectedSetupCounterId && areaId) {
+          const legal = getLegalFreeSetupAreas(gameState, selectedSetupCounterId);
+          if (legal.includes(areaId)) {
+            get().placeSetupCounterTo(areaId);
+            return;
+          }
+        }
+        audioEngine.playSfx('select');
+        set({ selectedAreaId: areaId });
+        return;
+      }
+
+      // 0b. Strategy Phase (when minimized to peek map): allow read-only area inspection!
+      if (gameState.segment === 'strategy') {
+        audioEngine.playSfx('select');
+        set({ selectedAreaId: areaId });
+        return;
+      }
 
       // 1. If targeting a Special Card, tapping a valid area executes the card!
       if (pendingSpecialCardId && areaId) {
@@ -750,6 +875,23 @@ export const useGameStore = create<GameStore>((set, get) => {
       const next = purchaseImperialUnit(gameState, counterId);
       if (!next) return;
       audioEngine.playSfx('build');
+      commitState(next);
+    },
+
+    cancelPendingBuild: (counterId) => {
+      const { gameState } = get();
+      if (!gameState) return;
+      const next = cancelImperialPurchase(gameState, counterId);
+      if (!next) return;
+      audioEngine.playSfx('click');
+      commitState(next);
+    },
+
+    cancelAllPendingBuilds: () => {
+      const { gameState } = get();
+      if (!gameState) return;
+      const next = cancelAllImperialPurchases(gameState);
+      audioEngine.playSfx('click');
       commitState(next);
     },
 

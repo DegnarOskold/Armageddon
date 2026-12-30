@@ -64,6 +64,7 @@ export function purchaseImperialUnit(
   const next = cloneState(state);
   next.buildPointsRemainingThisPhase -= def.buildCost;
   next.counters[counterId].location = `box${def.prodTrackBox}`;
+  next.purchasedThisBuildPhase = [...(next.purchasedThisBuildPhase ?? []), counterId];
 
   next.eventLog.push({
     id: nextEventId('buy'),
@@ -77,6 +78,53 @@ export function purchaseImperialUnit(
   });
 
   return next;
+}
+
+/**
+ * Cancels a single pending Imperial purchase made during the current Build Phase
+ * (before the Production Track is committed/advanced), returning the counter to the pool and refunding its BP.
+ */
+export function cancelImperialPurchase(
+  state: GameState,
+  counterId: string
+): GameState | null {
+  if (state.hasShiftedProductionThisPhase) return null;
+  const pending = state.purchasedThisBuildPhase ?? [];
+  if (!pending.includes(counterId)) return null;
+  const inst = state.counters[counterId];
+  const def = COUNTER_BY_ID[counterId];
+  if (!inst || !def || def.buildCost === undefined) return null;
+
+  const next = cloneState(state);
+  next.counters[counterId].location = 'pool';
+  next.buildPointsRemainingThisPhase += def.buildCost;
+  next.purchasedThisBuildPhase = (next.purchasedThisBuildPhase ?? []).filter((id) => id !== counterId);
+
+  next.eventLog.push({
+    id: nextEventId('buy_cancel'),
+    turn: next.turn,
+    segment: next.segment,
+    faction: 'imperial',
+    type: 'BUILD',
+    title: `Cancelled Order: ${def.shortName}`,
+    detail: `Refunded +${def.buildCost} BP — returned ${def.name} to the build pool.`,
+    counterIds: [counterId],
+  });
+
+  return next;
+}
+
+/**
+ * Cancels all pending Imperial purchases made during the current Build Phase before committing.
+ */
+export function cancelAllImperialPurchases(state: GameState): GameState {
+  if (state.hasShiftedProductionThisPhase) return state;
+  const pending = [...(state.purchasedThisBuildPhase ?? [])];
+  let cur = state;
+  for (const id of pending) {
+    cur = cancelImperialPurchase(cur, id) ?? cur;
+  }
+  return cur;
 }
 
 /**
@@ -103,6 +151,7 @@ export function advanceProductionTrack(state: GameState): GameState {
   }
 
   next.hasShiftedProductionThisPhase = true;
+  next.purchasedThisBuildPhase = [];
   if (movedToReady.length > 0) {
     next.eventLog.push({
       id: nextEventId('prod_adv'),

@@ -49,7 +49,7 @@ export function getTribeTargets(state: GameState, tribe: OrkTribe): string[] {
   const preferredOrder: Record<OrkTribe, string[]> = {
     evil_sunz: ['helsreach_hive', 'fac_south_palidus', 'tartarus_hive', 'fac_south_central', 'infernus_hive'],
     goffs: ['infernus_hive', 'fac_south_diablo', 'hades_hive', 'fac_central_east', 'acheron_hive'],
-    bad_moons: ['hades_hive', 'acheron_hive', 'ash_ne_2', 'fac_far_ne', 'infernus_hive'],
+    bad_moons: ['hades_hive', 'acheron_hive', 'fac_ne_ash', 'fac_far_ne', 'infernus_hive'],
     warlord: ['infernus_hive', 'hades_hive', 'helsreach_hive', 'acheron_hive', 'tartarus_hive'],
   };
 

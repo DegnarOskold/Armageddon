@@ -22,6 +22,10 @@ import {
   getStackingCount,
   previewCombat,
 } from '../engine/rules';
+import {
+  getFreeSetupTrayCounterIds,
+  STARTING_IMPERIAL_COUNTER_IDS,
+} from '../data/setup';
 import { useGameStore } from '../store/gameStore';
 import { CounterChip } from './CounterChip';
 
@@ -34,10 +38,18 @@ export const BottomDock: React.FC = () => {
     combatAttackerAreaIds,
     pendingSpecialCardId,
     deployingReadyCounterId,
+    selectedSetupCounterId,
+    strategyModalMinimized,
     lastCombatDisplay,
     dantePendingCombat,
     isReplayingAi,
     movementUndoSnapshot,
+    selectArea,
+    selectSetupCounter,
+    pickupSetupCounter,
+    autoFillSetup,
+    resetSetup,
+    completeFreeSetup,
     toggleMoveCounter,
     selectAllMovableInArea,
     undoMovementPhase,
@@ -76,8 +88,184 @@ export const BottomDock: React.FC = () => {
     }
   }, [gameState?.pendingAdvance]);
 
-  if (!gameState || isReplayingAi || gameState.segment === 'strategy' || gameState.segment === 'game_over') {
+  if (!gameState || isReplayingAi || gameState.segment === 'game_over') {
     return null;
+  }
+
+  // ==================== FREE SETUP DOCK ====================
+  if (gameState.segment === 'setup') {
+    const trayIds = getFreeSetupTrayCounterIds(gameState);
+    const totalSetup = STARTING_IMPERIAL_COUNTER_IDS.length;
+    const placedCount = totalSetup - trayIds.length;
+    const activeDef = selectedSetupCounterId ? COUNTER_BY_ID[selectedSetupCounterId] : null;
+    const inspectedArea = selectedAreaId ? AREA_BY_ID[selectedAreaId] : null;
+    const placedInInspected = selectedAreaId
+      ? getCountersInArea(gameState, selectedAreaId).filter((c) =>
+          STARTING_IMPERIAL_COUNTER_IDS.includes(c.id)
+        )
+      : [];
+
+    return (
+      <section className="bg-slate-950/95 border-t border-blue-500/50 safe-pb z-30 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
+        {/* Placed-Unit Pickup Strip when tapping an Imperial area */}
+        {inspectedArea && placedInInspected.length > 0 && (
+          <div className="px-3 py-1.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-mono text-slate-400 truncate">
+                {inspectedArea.name} — tap any deployed unit to pick up:
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto tactical-scroll pt-1 pb-0.5">
+                {placedInInspected.map((inst) => (
+                  <button
+                    key={inst.id}
+                    type="button"
+                    onClick={() => pickupSetupCounter(inst.id)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-950 border border-blue-400/50 text-[10px] font-bold text-blue-100 shrink-0 active:scale-95"
+                    title="Pick up back into setup tray"
+                  >
+                    <Undo2 className="w-3 h-3 text-amber-300" />
+                    {COUNTER_BY_ID[inst.id]?.shortName}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => selectArea(null)}
+              className="p-1 rounded-lg text-slate-400 hover:text-white shrink-0"
+              aria-label="Close Area Strip"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        <div className="px-3 pt-2.5 pb-2 space-y-2">
+          {/* Header Row */}
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-display font-extrabold uppercase tracking-wider text-sky-300">
+                Imperial Free Setup • {placedCount}/{totalSetup} Placed
+              </div>
+              <div className="text-[10px] text-slate-400">
+                {activeDef ? (
+                  <>
+                    Selected:{' '}
+                    <strong className="text-amber-200">{activeDef.name}</strong> ({activeDef.atk}-
+                    {activeDef.def}-{activeDef.mov}) —{' '}
+                    {activeDef.category === 'hive_defense'
+                      ? 'tap any intact Hive'
+                      : 'tap any blue-highlighted Imperial area'}
+                  </>
+                ) : trayIds.length === 0 ? (
+                  <span className="text-emerald-300 font-semibold">
+                    All 30 formations deployed! Tap Begin Turn 1 or tap any area to adjust.
+                  </span>
+                ) : (
+                  'Tap a unit below, then tap an Imperial area to deploy.'
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {placedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetSetup}
+                  className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-red-400 active:scale-95"
+                >
+                  Reset
+                </button>
+              )}
+              {trayIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={autoFillSetup}
+                  className="px-2.5 py-1 rounded-lg bg-blue-900/80 border border-blue-400/60 text-[10px] font-bold text-blue-100 active:scale-95"
+                >
+                  Auto-Fill
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Unplaced Counters Tray OR Ready CTA */}
+          {trayIds.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto tactical-scroll pb-1">
+              {trayIds.map((id) => (
+                <CounterChip
+                  key={id}
+                  counterId={id}
+                  instance={gameState.counters[id]}
+                  size="sm"
+                  selected={selectedSetupCounterId === id}
+                  onClick={() =>
+                    selectSetupCounter(selectedSetupCounterId === id ? null : id)
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={completeFreeSetup}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-display font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition"
+            >
+              <CheckCircle className="w-4 h-4" />
+              Begin Turn 1 — Select Order Cards
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  // ==================== STRATEGY PEEK READ-ONLY INSPECTOR ====================
+  if (gameState.segment === 'strategy') {
+    if (!strategyModalMinimized || !selectedAreaId) return null;
+    const peekArea = AREA_BY_ID[selectedAreaId];
+    const peekCounters = getCountersInArea(gameState, selectedAreaId);
+    if (!peekArea) return null;
+
+    return (
+      <section className="bg-slate-950/95 border-t border-amber-500/40 safe-pb z-30 shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
+        <div className="px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-display font-bold text-xs text-amber-200 truncate">
+                {peekArea.name}
+              </span>
+              <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                {peekArea.terrain.replace('_', ' ')}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => selectArea(null)}
+              className="p-1 rounded-lg text-slate-400 hover:text-white"
+              aria-label="Close Inspector"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {peekCounters.length === 0 ? (
+            <p className="text-[11px] text-slate-500">No counters stationed in this area.</p>
+          ) : (
+            <div className="flex gap-2 overflow-x-auto tactical-scroll pb-1">
+              {peekCounters.map((inst) => (
+                <CounterChip
+                  key={inst.id}
+                  counterId={inst.id}
+                  instance={inst}
+                  size="sm"
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
   }
 
   const area = selectedAreaId ? AREA_BY_ID[selectedAreaId] : null;

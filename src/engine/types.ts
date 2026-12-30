@@ -62,6 +62,7 @@ export interface CounterDef {
 
 export type CounterLocation =
   | 'pool'
+  | 'setup_tray'
   | 'eliminated'
   | 'ready'
   | 'box1'
@@ -71,6 +72,8 @@ export type CounterLocation =
   | 'turn3_reserve'
   | 'track'
   | string; // areaId when deployed on board
+
+export type CampaignSetupMode = 'default' | 'free';
 
 export interface CounterInstance {
   id: string;
@@ -282,6 +285,7 @@ export interface GameState {
   buildPoints: number; // 0..20
   buildPointsRemainingThisPhase: number;
   hasShiftedProductionThisPhase: boolean;
+  purchasedThisBuildPhase?: string[];
   orkRebuildsRemainingThisPhase: number;
 
   // Strategy cards chosen this turn

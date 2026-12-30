@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "referenceImageFrame": {
     "imageWidth": 2000,
     "imageHeight": 1970,
@@ -14,12 +14,12 @@
       118
     ],
     "w1": [
-      0,
-      212
+      3.5,
+      216.8
     ],
     "w2": [
-      0,
-      244
+      3.9,
+      239.8
     ],
     "w3": [
       0,
@@ -39,7 +39,7 @@
     ],
     "w7": [
       0,
-      622
+      589
     ],
     "w8": [
       0,
@@ -54,88 +54,88 @@
       152
     ],
     "j1": [
-      48,
-      206
+      37.2,
+      197
     ],
     "j2": [
-      70,
-      275
+      50.8,
+      263.7
     ],
     "j3": [
-      76,
-      332
+      78.1,
+      312.8
     ],
     "j4": [
-      78,
-      398
+      82.1,
+      406.7
     ],
     "j5": [
-      86,
-      465
+      70.1,
+      464.3
     ],
     "j6": [
-      78,
-      560
+      72.6,
+      555.4
     ],
     "j7": [
-      76,
-      675
+      51.2,
+      662.4
     ],
     "j8": [
-      94,
-      765
+      78.9,
+      689
     ],
     "j9": [
-      90,
-      868
+      79.7,
+      901.9
     ],
     "ch0": [
       70,
       156
     ],
     "ch1": [
-      88,
-      215
+      86.5,
+      193
     ],
     "ch2": [
-      126,
-      244
+      91.8,
+      221.8
     ],
     "ch3": [
-      116,
-      326
+      111.2,
+      340.8
     ],
     "ch4": [
       105,
       395
     ],
     "ch5": [
-      162,
-      420
+      167.2,
+      416
     ],
     "sx0": [
-      172,
-      492
+      155.2,
+      514.1
     ],
     "sx1": [
-      182,
-      578
+      189.5,
+      579.9
     ],
     "sx2": [
-      232,
-      648
+      205.2,
+      606.5
     ],
     "sx3": [
-      208,
-      720
+      235.3,
+      650.7
     ],
     "sx4": [
-      214,
-      795
+      216.6,
+      734.9
     ],
     "sx5": [
-      222,
-      830
+      223.2,
+      805.1
     ],
     "nw0": [
       178,
@@ -150,44 +150,44 @@
       200
     ],
     "nw3": [
-      182,
-      232
+      183.1,
+      225.1
     ],
     "nw4": [
-      202,
-      294
+      203,
+      284.8
     ],
     "nw5": [
-      186,
-      332
+      197.5,
+      324.5
     ],
     "nw6": [
-      188,
-      392
+      187.9,
+      382.2
     ],
     "sw1": [
-      246,
-      548
+      254.9,
+      513.5
     ],
     "sw2": [
-      274,
-      622
+      275.9,
+      548.4
     ],
     "sw3": [
-      296,
-      682
+      244.7,
+      573.7
     ],
     "sw4": [
-      298,
-      738
+      301.5,
+      735.1
     ],
     "sw5": [
-      296,
-      804
+      303.4,
+      768.9
     ],
     "sw6": [
-      270,
-      836
+      259.8,
+      819.6
     ],
     "db0": [
       255,
@@ -198,64 +198,64 @@
       152
     ],
     "db2": [
-      356,
-      206
+      358.1,
+      212.1
     ],
     "db3": [
-      358,
-      260
+      356.2,
+      265.6
     ],
     "db4": [
-      395,
-      305
+      413.5,
+      313
     ],
     "db5": [
-      405,
-      355
+      408.6,
+      335.2
     ],
     "pa1": [
-      316,
-      286
+      311.6,
+      298.5
     ],
     "pa2": [
-      312,
-      396
+      313.5,
+      395.2
     ],
     "pa3": [
-      262,
-      488
+      253.4,
+      494.1
     ],
     "pa4": [
-      368,
-      492
+      379.6,
+      473.8
     ],
     "pa5": [
-      392,
-      598
+      398.3,
+      589.9
     ],
     "pa6": [
-      356,
-      626
+      357.1,
+      629.3
     ],
     "pa7": [
-      384,
-      678
+      369.2,
+      667.9
     ],
     "pa8": [
-      322,
-      785
+      342.8,
+      787.4
     ],
     "pa9": [
-      328,
-      868
+      315.1,
+      874.1
     ],
     "di0": [
-      392,
-      44
+      429,
+      35.9
     ],
     "di1": [
-      382,
-      108
+      425.4,
+      80.9
     ],
     "di2": [
       368,
@@ -266,144 +266,124 @@
       222
     ],
     "di4": [
-      492,
-      206
+      500.9,
+      204.9
     ],
     "di5": [
-      502,
-      118
+      516.3,
+      133.4
     ],
     "di6": [
       460,
       74
     ],
-    "in1": [
-      472,
-      304
-    ],
     "in2": [
-      495,
-      422
-    ],
-    "in3": [
-      488,
-      488
+      516.7,
+      435.7
     ],
     "in4": [
-      412,
-      486
+      439.6,
+      438.3
     ],
     "in5": [
-      504,
-      548
+      498.5,
+      566.5
     ],
     "in6": [
-      442,
-      620
+      454.3,
+      618.3
     ],
     "in7": [
-      418,
-      700
+      414,
+      714.2
     ],
     "in8": [
-      376,
-      795
+      376.9,
+      766.6
     ],
     "in9": [
-      406,
-      875
+      396.8,
+      881.3
     ],
     "in10": [
-      354,
-      965
+      342,
+      945.1
     ],
     "in11": [
       490,
       965
     ],
     "in12": [
-      495,
-      868
+      516.1,
+      867.6
     ],
     "ha0": [
-      506,
-      6
+      493,
+      32.5
     ],
     "ha1": [
-      538,
-      76
+      510.5,
+      79.7
     ],
     "ha2": [
-      604,
-      6
+      638.3,
+      0
     ],
     "ha3": [
-      600,
-      62
+      629,
+      59.4
     ],
     "ha4": [
-      572,
-      128
+      577,
+      143.5
     ],
     "ha5": [
-      580,
-      198
+      597.4,
+      198.7
     ],
     "ha6": [
-      542,
-      248
-    ],
-    "ha7": [
-      504,
-      304
+      559.1,
+      244.2
     ],
     "ha8": [
-      552,
-      376
+      500.2,
+      294.6
     ],
     "ha9": [
-      596,
-      405
+      577.3,
+      410.2
     ],
     "ha10": [
-      572,
-      468
+      580.7,
+      486.7
     ],
     "ha11": [
-      555,
-      534
-    ],
-    "ha12": [
-      536,
-      678
-    ],
-    "ha13": [
-      476,
-      772
+      552.8,
+      548.3
     ],
     "ha14": [
       546,
       862
     ],
     "eu0": [
-      655,
-      10
+      712.3,
+      0.1
     ],
     "eu1": [
-      650,
-      58
+      702.8,
+      61.7
     ],
     "eu2": [
-      712,
-      10
+      775.4,
+      0.5
     ],
     "eu3": [
       714,
       58
     ],
     "eu4": [
-      818,
-      10
+      856.9,
+      0.9
     ],
     "eu5": [
       826,
@@ -418,40 +398,40 @@
       206
     ],
     "an1": [
-      652,
-      146
+      657.6,
+      143.1
     ],
     "an2": [
-      718,
-      136
+      717.8,
+      128
     ],
     "an3": [
-      778,
-      118
+      754.7,
+      118.2
     ],
     "an4": [
-      705,
-      198
+      709.6,
+      201.6
     ],
     "an5": [
-      794,
-      194
+      794.6,
+      189.5
     ],
     "an6": [
-      752,
-      212
+      751.8,
+      203.2
     ],
     "an7": [
-      812,
-      232
+      787.1,
+      252.8
     ],
     "ca1": [
-      608,
-      294
+      623.1,
+      304.6
     ],
     "ca2": [
-      640,
-      336
+      641.6,
+      335.4
     ],
     "ca3": [
       634,
@@ -462,132 +442,104 @@
       314
     ],
     "ca5": [
-      694,
-      412
+      724,
+      422.6
     ],
     "ac1": [
-      755,
-      298
-    ],
-    "ac2": [
-      865,
-      250
+      760.5,
+      306.8
     ],
     "ac3": [
-      882,
-      318
+      873.2,
+      322.9
     ],
     "ac4": [
-      792,
-      362
+      804,
+      334.7
     ],
     "ac5": [
-      802,
-      444
+      804.8,
+      456.5
     ],
     "ac6": [
-      888,
-      418
+      889,
+      439.6
     ],
     "ce1": [
-      612,
-      578
-    ],
-    "ce2": [
-      648,
-      616
+      650.9,
+      607.5
     ],
     "ce3": [
-      605,
-      692
+      612.8,
+      682.4
     ],
     "ce4": [
-      600,
-      845
+      567.9,
+      849.7
     ],
     "ce5": [
-      702,
-      706
+      703.4,
+      706.3
     ],
     "ce6": [
       725,
       818
     ],
     "ce7": [
-      768,
-      622
+      781.7,
+      655.8
     ],
     "ce8": [
       796,
       514
     ],
     "fe0": [
-      898,
-      10
+      939.6,
+      2.6
     ],
     "fe1": [
-      912,
-      118
-    ],
-    "fe2": [
-      904,
-      240
-    ],
-    "fe3": [
-      928,
-      362
+      926.7,
+      132.2
     ],
     "fe4": [
-      884,
-      518
+      889.5,
+      505.8
     ],
     "fe5": [
-      856,
-      658
+      891.5,
+      626.5
     ],
     "fe6": [
-      826,
-      750
-    ],
-    "fe7": [
-      830,
-      916
+      824.9,
+      756.1
     ],
     "fe8": [
       718,
       922
     ],
     "fe9": [
-      715,
-      995
-    ],
-    "fe10": [
-      762,
-      944
+      745.9,
+      967.3
     ],
     "fe11": [
       774,
       995
     ],
     "sk1": [
-      928,
-      700
+      954.7,
+      674.2
     ],
     "sk2": [
-      890,
-      772
+      920.7,
+      772.2
     ],
     "sk3": [
-      884,
-      882
+      896.5,
+      853.6
     ],
     "sk4": [
       912,
       995
-    ],
-    "sk5": [
-      920,
-      916
     ],
     "x0": [
       1000,
@@ -595,7 +547,7 @@
     ],
     "x1": [
       1000,
-      114
+      123.5
     ],
     "x2": [
       1000,
@@ -614,16 +566,304 @@
       678
     ],
     "x6": [
-      1000,
-      772
+      999.7,
+      797.8
     ],
     "x7": [
-      1000,
-      918
+      998.5,
+      911.8
     ],
     "x8": [
       1000,
       995
+    ],
+    "v155": [
+      139.6,
+      249.5
+    ],
+    "v156": [
+      97.4,
+      512.3
+    ],
+    "v157": [
+      75,
+      522.8
+    ],
+    "v159": [
+      122.2,
+      502.4
+    ],
+    "v160": [
+      86.7,
+      597.3
+    ],
+    "v161": [
+      96.7,
+      798
+    ],
+    "v162": [
+      173.4,
+      545.6
+    ],
+    "v163": [
+      107.4,
+      362.8
+    ],
+    "v164": [
+      183.2,
+      353
+    ],
+    "v165": [
+      120.9,
+      224.6
+    ],
+    "v166": [
+      120.6,
+      267.9
+    ],
+    "v167": [
+      419.1,
+      808.7
+    ],
+    "v168": [
+      308,
+      693.5
+    ],
+    "v169": [
+      371,
+      985
+    ],
+    "v170": [
+      387.7,
+      685.5
+    ],
+    "v171": [
+      392.9,
+      720.1
+    ],
+    "v172": [
+      189.8,
+      243
+    ],
+    "v173": [
+      334.7,
+      227.6
+    ],
+    "v174": [
+      238,
+      249.5
+    ],
+    "v175": [
+      379.6,
+      351.8
+    ],
+    "v176": [
+      366.1,
+      389
+    ],
+    "v177": [
+      341.5,
+      176.1
+    ],
+    "v178": [
+      400.3,
+      87.2
+    ],
+    "v179": [
+      415,
+      52.3
+    ],
+    "v180": [
+      524.2,
+      181.4
+    ],
+    "v181": [
+      583.9,
+      85.4
+    ],
+    "v183": [
+      522.5,
+      0
+    ],
+    "v184": [
+      589.6,
+      171.8
+    ],
+    "v185": [
+      656.6,
+      211.4
+    ],
+    "v186": [
+      699.8,
+      143.7
+    ],
+    "v187": [
+      747.8,
+      272.3
+    ],
+    "v188": [
+      862.5,
+      86.8
+    ],
+    "v189": [
+      875.5,
+      181
+    ],
+    "v190": [
+      831,
+      118.3
+    ],
+    "v191": [
+      849.2,
+      220.3
+    ],
+    "v192": [
+      805.3,
+      234
+    ],
+    "v193": [
+      881.6,
+      248.2
+    ],
+    "v194": [
+      930.9,
+      238.8
+    ],
+    "v195": [
+      924.4,
+      371.8
+    ],
+    "v196": [
+      528.1,
+      252.1
+    ],
+    "v197": [
+      498.7,
+      316.6
+    ],
+    "v198": [
+      548.9,
+      384.6
+    ],
+    "v199": [
+      755.7,
+      434.3
+    ],
+    "v200": [
+      711.6,
+      362.5
+    ],
+    "v201": [
+      793.9,
+      386.7
+    ],
+    "v202": [
+      878.4,
+      566.1
+    ],
+    "v203": [
+      757.4,
+      565.9
+    ],
+    "v204": [
+      617.3,
+      573.9
+    ],
+    "v205": [
+      723.1,
+      694.6
+    ],
+    "v206": [
+      856.4,
+      660.7
+    ],
+    "v207": [
+      937.4,
+      749.2
+    ],
+    "v208": [
+      800.9,
+      864.7
+    ],
+    "v209": [
+      915.4,
+      909.1
+    ],
+    "v210": [
+      912.2,
+      934.5
+    ],
+    "v211": [
+      848.9,
+      915.1
+    ],
+    "v212": [
+      412.6,
+      904.7
+    ],
+    "v213": [
+      381.3,
+      912
+    ],
+    "v214": [
+      443.2,
+      654.4
+    ],
+    "v215": [
+      516.1,
+      666.3
+    ],
+    "v216": [
+      476.5,
+      791.4
+    ],
+    "v217": [
+      599.7,
+      736.1
+    ],
+    "v218": [
+      711.4,
+      746.1
+    ],
+    "v219": [
+      596.3,
+      618.7
+    ],
+    "v220": [
+      692.9,
+      642.5
+    ],
+    "v221": [
+      435.9,
+      588.4
+    ],
+    "v222": [
+      485.3,
+      370.1
+    ],
+    "v223": [
+      509.5,
+      447.6
+    ],
+    "v224": [
+      616.4,
+      449.9
+    ],
+    "v225": [
+      453.5,
+      533.4
+    ],
+    "v226": [
+      498.5,
+      505.9
+    ],
+    "v227": [
+      153.4,
+      410.8
+    ],
+    "v228": [
+      121,
+      460.9
     ]
   },
   "zones": [
@@ -679,6 +919,8 @@
       "ring": [
         "w5",
         "j5",
+        "v156",
+        "v157",
         "j6",
         "w6"
       ]
@@ -707,6 +949,7 @@
       "ring": [
         "w8",
         "j8",
+        "v161",
         "j9",
         "w9"
       ]
@@ -735,54 +978,41 @@
       "terrain": "wasteland",
       "isOrkTerritory": true,
       "ring": [
-        "w3",
         "j3",
         "j2",
         "ch2",
-        "ch3",
-        "ch4",
-        "j4",
-        "w4"
+        "v165",
+        "v155",
+        "v166",
+        "ch3"
       ]
     },
     {
-      "id": "ork_w3",
-      "name": "Palidus West Staging",
-      "shortName": "Pal. W Ork",
+      "id": "ork_w5",
+      "name": "Palidus SW Staging",
+      "shortName": "Pal. SW Ork",
       "terrain": "wasteland",
       "isOrkTerritory": true,
       "ring": [
-        "j4",
-        "ch4",
-        "ch5",
-        "sx0",
         "j6",
-        "j5"
+        "v157",
+        "v156",
+        "v159",
+        "sx0",
+        "v162",
+        "sx1",
+        "v160"
       ]
     },
     {
-      "id": "ork_w4",
+      "id": "ork_w7",
       "name": "Styx Upper Ork Plain",
       "shortName": "Styx Ork N",
       "terrain": "wasteland",
       "isOrkTerritory": true,
       "ring": [
-        "w6",
-        "j6",
-        "sx0",
-        "sx1",
         "j7",
-        "w7"
-      ]
-    },
-    {
-      "id": "ork_w5",
-      "name": "Styx Mid Ork Plain",
-      "shortName": "Styx Ork M",
-      "terrain": "wasteland",
-      "isOrkTerritory": true,
-      "ring": [
-        "j7",
+        "v160",
         "sx1",
         "sx2",
         "sx3",
@@ -790,17 +1020,16 @@
       ]
     },
     {
-      "id": "ork_w6",
+      "id": "ork_w9",
       "name": "Styx Lower Ork Plain",
       "shortName": "Styx Ork S",
       "terrain": "wasteland",
       "isOrkTerritory": true,
       "ring": [
-        "j8",
-        "sx3",
         "sx4",
         "sx5",
-        "j9"
+        "j9",
+        "v161"
       ]
     },
     {
@@ -813,9 +1042,11 @@
         "di1",
         "di6",
         "di5",
+        "v180",
         "di4",
         "di3",
-        "di2"
+        "di2",
+        "v178"
       ]
     },
     {
@@ -828,8 +1059,12 @@
         "ch5",
         "nw6",
         "pa2",
+        "v176",
+        "v175",
         "db5",
+        "v222",
         "in2",
+        "v223",
         "in4",
         "pa4",
         "pa3",
@@ -847,25 +1082,28 @@
         "nw0",
         "nw1",
         "nw2",
+        "nw3",
+        "v155",
+        "v165",
         "ch2",
         "ch1"
       ]
     },
     {
-      "id": "imp_b2",
-      "name": "Chaeron East Border",
-      "shortName": "Chaer. E",
+      "id": "imp_b3",
+      "name": "Chaeron South Border",
+      "shortName": "Chaer. S",
       "terrain": "wasteland",
       "isBorderArea": true,
       "ring": [
-        "ch2",
-        "nw2",
-        "nw3",
         "nw4",
         "nw5",
+        "v164",
+        "nw6",
         "ch5",
+        "v227",
         "ch4",
-        "ch3"
+        "v163"
       ]
     },
     {
@@ -882,29 +1120,19 @@
       ]
     },
     {
-      "id": "diabolus_w_mid",
-      "name": "Diabolus West Plain",
-      "shortName": "Diab. W",
-      "terrain": "wasteland",
-      "ring": [
-        "nw2",
-        "db1",
-        "db2",
-        "nw4",
-        "nw3"
-      ]
-    },
-    {
       "id": "diabolus_w_low",
       "name": "Palidus NW Plain",
       "shortName": "Pal. NW",
       "terrain": "wasteland",
       "ring": [
-        "nw4",
         "db2",
         "db3",
         "pa1",
-        "nw5"
+        "nw5",
+        "nw4",
+        "v172",
+        "v174",
+        "v173"
       ]
     },
     {
@@ -912,13 +1140,12 @@
       "name": "Palidus North Ash W",
       "shortName": "Pal. Ash W",
       "terrain": "ash_waste",
-      "isBorderArea": true,
       "ring": [
         "nw5",
         "pa1",
         "pa2",
         "nw6",
-        "ch5"
+        "v164"
       ]
     },
     {
@@ -931,20 +1158,9 @@
         "db3",
         "db4",
         "db5",
+        "v175",
+        "v176",
         "pa2"
-      ]
-    },
-    {
-      "id": "imp_b4",
-      "name": "Palidus SW Border",
-      "shortName": "Pal. SW",
-      "terrain": "wasteland",
-      "isBorderArea": true,
-      "ring": [
-        "sx0",
-        "pa3",
-        "sw1",
-        "sx1"
       ]
     },
     {
@@ -954,10 +1170,10 @@
       "terrain": "wasteland",
       "isBorderArea": true,
       "ring": [
-        "sx1",
-        "sw1",
-        "sw2",
         "sw3",
+        "v168",
+        "sw4",
+        "sx4",
         "sx3",
         "sx2"
       ]
@@ -969,41 +1185,11 @@
       "terrain": "wasteland",
       "isBorderArea": true,
       "ring": [
-        "sx3",
-        "sw3",
         "sw4",
         "sw5",
         "sw6",
         "sx5",
         "sx4"
-      ]
-    },
-    {
-      "id": "diabolus_bay",
-      "name": "Diabolus East Bay",
-      "shortName": "Diab. Bay",
-      "terrain": "wasteland",
-      "ring": [
-        "db0",
-        "di0",
-        "di1",
-        "di2",
-        "db2",
-        "db1"
-      ]
-    },
-    {
-      "id": "hades_west",
-      "name": "Hades West Coast",
-      "shortName": "Hades W",
-      "terrain": "wasteland",
-      "ring": [
-        "di0",
-        "ha0",
-        "ha1",
-        "di5",
-        "di6",
-        "di1"
       ]
     },
     {
@@ -1014,41 +1200,11 @@
       "initialStructureId": "struct_hive_hades",
       "ring": [
         "ha0",
+        "v183",
         "ha2",
         "ha3",
+        "v181",
         "ha1"
-      ]
-    },
-    {
-      "id": "diablo_east",
-      "name": "Hades-Diablo Pass",
-      "shortName": "Hades Pass",
-      "terrain": "wasteland",
-      "ring": [
-        "di5",
-        "ha1",
-        "ha3",
-        "ha4",
-        "ha5",
-        "ha6",
-        "in1",
-        "di4"
-      ]
-    },
-    {
-      "id": "fac_south_diablo",
-      "name": "Diablo South Factory",
-      "shortName": "Diab. Fac",
-      "terrain": "wasteland",
-      "initialStructureId": "struct_fac_south_diablo",
-      "ring": [
-        "db2",
-        "di2",
-        "di3",
-        "di4",
-        "in1",
-        "db4",
-        "db3"
       ]
     },
     {
@@ -1057,38 +1213,31 @@
       "shortName": "Inf. Pass",
       "terrain": "wasteland",
       "ring": [
+        "ha10",
+        "in2",
+        "v222",
+        "db5",
         "db4",
-        "in1",
-        "ha7",
         "ha8",
-        "ha10",
-        "in2",
-        "db5"
+        "v197",
+        "v198",
+        "ha9",
+        "ca3",
+        "v224"
       ]
     },
     {
-      "id": "infernus_hive",
-      "name": "Infernus Hive",
-      "shortName": "INFERNUS",
-      "terrain": "wasteland",
-      "initialStructureId": "struct_hive_infernus",
-      "ring": [
-        "in2",
-        "in3",
-        "in4"
-      ]
-    },
-    {
-      "id": "infernus_east",
-      "name": "Infernus East Bank",
-      "shortName": "Inf. East",
+      "id": "infernus_south",
+      "name": "Infernus South Plain",
+      "shortName": "Inf. South",
       "terrain": "wasteland",
       "ring": [
-        "in2",
-        "ha10",
-        "ha11",
         "in5",
-        "in3"
+        "in6",
+        "v221",
+        "pa5",
+        "pa4",
+        "v225"
       ]
     },
     {
@@ -1105,110 +1254,58 @@
     },
     {
       "id": "eum_coast_2",
-      "name": "Eumendies North Coast",
-      "shortName": "Eum. N",
+      "name": "Eumendies NE Coast",
+      "shortName": "Eum. NE",
       "terrain": "wasteland",
       "ring": [
         "eu0",
         "eu2",
+        "eu4",
+        "eu5",
         "eu3",
         "eu1"
       ]
     },
     {
-      "id": "eum_coast_3",
-      "name": "Eumendies NE Coast",
-      "shortName": "Eum. NE",
-      "terrain": "wasteland",
-      "ring": [
-        "eu2",
-        "eu4",
-        "eu5",
-        "eu3"
-      ]
-    },
-    {
-      "id": "far_ne_nw",
-      "name": "NE Cape West",
-      "shortName": "NE Cape W",
+      "id": "far_ne_cape",
+      "name": "Northeast Headland",
+      "shortName": "NE Cape",
       "terrain": "wasteland",
       "ring": [
         "eu4",
         "fe0",
+        "x0",
+        "x1",
         "fe1",
         "eu6",
+        "v188",
         "eu5"
       ]
     },
     {
-      "id": "far_ne_corner",
-      "name": "Northeast Headland",
-      "shortName": "NE Cape E",
+      "id": "hades_west",
+      "name": "Hades West Coast",
+      "shortName": "Hades W",
       "terrain": "wasteland",
       "ring": [
-        "fe0",
-        "x0",
-        "x1",
-        "fe1"
-      ]
-    },
-    {
-      "id": "ash_ne_1",
-      "name": "NE Ash Waste NW",
-      "shortName": "NE Ash NW",
-      "terrain": "ash_waste",
-      "ring": [
-        "ha3",
-        "eu1",
-        "an1",
-        "ha4"
-      ]
-    },
-    {
-      "id": "ash_ne_2",
-      "name": "NE Ash Waste Factory",
-      "shortName": "NE Ash Fac",
-      "terrain": "ash_waste",
-      "initialStructureId": "struct_fac_ne_ash",
-      "ring": [
-        "eu1",
-        "eu3",
-        "an2",
-        "an1"
-      ]
-    },
-    {
-      "id": "ash_ne_3",
-      "name": "NE Ash Waste NE",
-      "shortName": "NE Ash NE",
-      "terrain": "ash_waste",
-      "ring": [
-        "eu3",
-        "eu5",
-        "eu6",
-        "an3",
-        "an2"
-      ]
-    },
-    {
-      "id": "ash_ne_4",
-      "name": "NE Ash Waste SW",
-      "shortName": "NE Ash SW",
-      "terrain": "ash_waste",
-      "ring": [
         "ha4",
-        "an1",
-        "an2",
-        "an4",
-        "ha5"
+        "di5",
+        "di6",
+        "di1",
+        "v179",
+        "di0",
+        "ha0",
+        "ha1",
+        "v181"
       ]
     },
     {
-      "id": "ash_ne_5",
+      "id": "ash_ne_center",
       "name": "NE Ash Waste Center",
       "shortName": "NE Ash C",
       "terrain": "ash_waste",
       "ring": [
+        "v186",
         "an2",
         "an3",
         "an5",
@@ -1217,45 +1314,18 @@
       ]
     },
     {
-      "id": "ash_ne_6",
-      "name": "NE Ash Waste East",
-      "shortName": "NE Ash E",
+      "id": "ash_ne_se",
+      "name": "Acheron North Ash",
+      "shortName": "Ach. Ash N",
       "terrain": "ash_waste",
       "ring": [
-        "an3",
-        "eu6",
+        "v189",
         "eu7",
+        "v191",
+        "v192",
         "an7",
         "an6",
         "an5"
-      ]
-    },
-    {
-      "id": "eumenides_south_bank",
-      "name": "Acheron NW Plain",
-      "shortName": "Ach. NW",
-      "terrain": "wasteland",
-      "ring": [
-        "ha5",
-        "an4",
-        "an6",
-        "an7",
-        "ac1",
-        "ca4",
-        "ca1",
-        "ha6"
-      ]
-    },
-    {
-      "id": "ash_central_nw",
-      "name": "Central Ash Waste W",
-      "shortName": "Cent. Ash W",
-      "terrain": "ash_waste",
-      "ring": [
-        "ha6",
-        "ca1",
-        "ha8",
-        "ha7"
       ]
     },
     {
@@ -1269,7 +1339,7 @@
         "ca2",
         "ca3",
         "ha9",
-        "ha8"
+        "v198"
       ]
     },
     {
@@ -1280,36 +1350,10 @@
       "ring": [
         "ca1",
         "ca4",
+        "v200",
         "ca5",
         "ca3",
         "ca2"
-      ]
-    },
-    {
-      "id": "stygies_upper_w",
-      "name": "Infernus NE Plain",
-      "shortName": "Inf. NE",
-      "terrain": "wasteland",
-      "ring": [
-        "ha8",
-        "ha9",
-        "ca3",
-        "ha10"
-      ]
-    },
-    {
-      "id": "acheron_hive",
-      "name": "Acheron Hive",
-      "shortName": "ACHERON",
-      "terrain": "wasteland",
-      "initialStructureId": "struct_hive_acheron",
-      "ring": [
-        "an7",
-        "eu7",
-        "ac2",
-        "ac3",
-        "ac4",
-        "ac1"
       ]
     },
     {
@@ -1317,57 +1361,48 @@
       "name": "Far-NE Supply Factory",
       "shortName": "NE Sup Fac",
       "terrain": "wasteland",
-      "initialStructureId": "struct_fac_far_ne",
-      "supplyFaction": "imperial",
       "ring": [
+        "eu7",
+        "v189",
+        "eu6",
         "fe1",
         "x1",
         "x2",
-        "fe2",
-        "ac2",
-        "eu7",
-        "eu6"
-      ]
+        "v194"
+      ],
+      "supplyFaction": "imperial",
+      "initialStructureId": "struct_fac_far_ne"
     },
     {
-      "id": "acheron_east_plain",
+      "id": "hemlock_north_east",
       "name": "Hemlock North-East",
       "shortName": "Hem. NE",
       "terrain": "wasteland",
       "ring": [
-        "ac2",
-        "fe2",
-        "x2",
-        "x3",
-        "ac6",
-        "fe3",
-        "ac3"
-      ]
-    },
-    {
-      "id": "acheron_south_plain",
-      "name": "Plutus North Plain",
-      "shortName": "Plutus N",
-      "terrain": "wasteland",
-      "ring": [
-        "ca4",
-        "ac1",
-        "ac4",
-        "ac5",
-        "ca5"
-      ]
-    },
-    {
-      "id": "acheron_se_plain",
-      "name": "Hemlock North-Mid",
-      "shortName": "Hem. N-Mid",
-      "terrain": "wasteland",
-      "ring": [
         "ac4",
         "ac3",
-        "fe3",
+        "v195",
+        "x3",
         "ac6",
-        "ac5"
+        "ac5",
+        "v199",
+        "v201"
+      ]
+    },
+    {
+      "id": "acheron_east_plain",
+      "name": "Acheron East Plain",
+      "shortName": "Ach. East",
+      "terrain": "wasteland",
+      "ring": [
+        "ac3",
+        "v193",
+        "v191",
+        "eu7",
+        "v194",
+        "x2",
+        "x3",
+        "v195"
       ]
     },
     {
@@ -1385,20 +1420,6 @@
       ]
     },
     {
-      "id": "infernus_sw",
-      "name": "Infernus SW Plain",
-      "shortName": "Inf. SW",
-      "terrain": "wasteland",
-      "ring": [
-        "pa4",
-        "in4",
-        "in3",
-        "in5",
-        "in6",
-        "pa5"
-      ]
-    },
-    {
       "id": "fac_south_palidus",
       "name": "Palidus South Factory",
       "shortName": "Pal. S Fac",
@@ -1407,36 +1428,30 @@
       "ring": [
         "pa6",
         "pa5",
+        "v221",
         "in6",
+        "v214",
         "in7",
+        "v171",
+        "v170",
         "pa7"
       ]
     },
     {
       "id": "sw_mid_plain",
-      "name": "Styx East Plain",
+      "name": "Styx Mid East Plain",
       "shortName": "Styx East",
       "terrain": "wasteland",
       "ring": [
-        "sw2",
-        "pa6",
         "pa7",
-        "sw4",
-        "sw3"
-      ]
-    },
-    {
-      "id": "sw_south_plain",
-      "name": "Helsreach NW Plain",
-      "shortName": "Hels. NW",
-      "terrain": "wasteland",
-      "ring": [
-        "sw4",
-        "pa7",
+        "v170",
+        "v171",
         "in7",
         "in8",
         "pa8",
-        "sw5"
+        "sw5",
+        "sw4",
+        "v168"
       ]
     },
     {
@@ -1459,6 +1474,7 @@
       "ring": [
         "pa8",
         "in8",
+        "v167",
         "in9",
         "pa9"
       ]
@@ -1471,83 +1487,42 @@
       "initialStructureId": "struct_hive_helsreach",
       "supplyFaction": "imperial",
       "ring": [
-        "pa9",
         "in9",
         "in12",
         "in11",
-        "in10"
+        "v169",
+        "in10",
+        "v213",
+        "v212"
       ]
     },
     {
       "id": "stygies_central_n",
-      "name": "Stygies Central Plain",
-      "shortName": "Stygies C",
+      "name": "Stygies Upper Plain",
+      "shortName": "Stygies N",
       "terrain": "wasteland",
       "ring": [
         "ha10",
+        "v224",
         "ca3",
         "ca5",
         "ce1",
+        "v204",
         "ha11"
       ]
     },
     {
-      "id": "stygies_central_mid",
-      "name": "Stygies Mid-East",
-      "shortName": "Stygies M",
+      "id": "stygies_lower_w",
+      "name": "Stygies Lower Bank",
+      "shortName": "Stygies S",
       "terrain": "wasteland",
       "ring": [
-        "in5",
-        "ha11",
-        "ce1",
-        "ce2",
-        "ce3",
-        "ha12",
+        "v167",
+        "in8",
         "in7",
-        "in6"
-      ]
-    },
-    {
-      "id": "stygies_lower_e",
-      "name": "Helsreach East Plain",
-      "shortName": "Hels. East",
-      "terrain": "wasteland",
-      "ring": [
-        "in7",
-        "ha12",
-        "ce3",
-        "ce4",
-        "ha14",
-        "in12",
-        "in9",
-        "in8"
-      ]
-    },
-    {
-      "id": "fac_central_east",
-      "name": "Central-East Factory",
-      "shortName": "Cent-E Fac",
-      "terrain": "wasteland",
-      "initialStructureId": "struct_fac_central_east",
-      "ring": [
-        "ca5",
-        "ac5",
-        "ce8",
-        "ce7",
-        "ce2",
-        "ce1"
-      ]
-    },
-    {
-      "id": "skeletus_west_plain",
-      "name": "Central-South Plain",
-      "shortName": "Cent-S Pln",
-      "terrain": "wasteland",
-      "ring": [
-        "ce2",
-        "ce7",
-        "ce5",
-        "ce3"
+        "v214",
+        "v215",
+        "v216"
       ]
     },
     {
@@ -1557,10 +1532,10 @@
       "terrain": "wasteland",
       "initialStructureId": "struct_fac_south_central",
       "ring": [
-        "ce3",
-        "ce5",
+        "v218",
         "ce6",
-        "ce4"
+        "ce4",
+        "v217"
       ]
     },
     {
@@ -1569,12 +1544,10 @@
       "shortName": "Hemlock SE",
       "terrain": "wasteland",
       "ring": [
-        "ac5",
         "ac6",
         "x3",
         "x4",
-        "fe4",
-        "ce8"
+        "fe4"
       ]
     },
     {
@@ -1583,10 +1556,15 @@
       "shortName": "East Pln",
       "terrain": "wasteland",
       "ring": [
-        "ce8",
         "fe4",
+        "v202",
         "fe5",
-        "ce7"
+        "v206",
+        "ce7",
+        "v203",
+        "ce8",
+        "ac5",
+        "ac6"
       ]
     },
     {
@@ -1601,32 +1579,8 @@
         "x4",
         "x5",
         "sk1",
-        "fe5"
-      ]
-    },
-    {
-      "id": "skeletus_east_plain",
-      "name": "Hemlock East Plain",
-      "shortName": "Hem. East",
-      "terrain": "wasteland",
-      "ring": [
-        "ce7",
         "fe5",
-        "fe6",
-        "ce6",
-        "ce5"
-      ]
-    },
-    {
-      "id": "tartarus_north",
-      "name": "Tartarus North Plain",
-      "shortName": "Tart. N",
-      "terrain": "wasteland",
-      "ring": [
-        "fe5",
-        "sk1",
-        "sk2",
-        "fe6"
+        "v202"
       ]
     },
     {
@@ -1635,22 +1589,377 @@
       "shortName": "Skel. E",
       "terrain": "wasteland",
       "ring": [
-        "sk1",
         "x5",
         "x6",
-        "sk2"
+        "sk2",
+        "v207"
       ]
     },
     {
-      "id": "coastal_jungle",
-      "name": "South Coastal Jungle",
-      "shortName": "S. Jungle",
-      "terrain": "jungle",
+      "id": "skeletus_nw_plain",
+      "name": "Tartarus North Plain",
+      "shortName": "Tart. N",
+      "terrain": "wasteland",
       "ring": [
-        "fe8",
-        "fe10",
-        "fe11",
-        "fe9"
+        "fe6",
+        "v206",
+        "fe5",
+        "sk1",
+        "x5",
+        "v207"
+      ]
+    },
+    {
+      "id": "tartarus_south_tip",
+      "name": "Tartarus South Plains",
+      "shortName": "Tart. S",
+      "terrain": "wasteland",
+      "ring": [
+        "x7",
+        "x8",
+        "sk4",
+        "v210",
+        "v209"
+      ]
+    },
+    {
+      "id": "helsreach_plains",
+      "name": "Helsreach Peninsula Plains",
+      "shortName": "Hels. Pln",
+      "terrain": "wasteland",
+      "ring": [
+        "in10",
+        "pa9",
+        "in9",
+        "v212",
+        "v213"
+      ]
+    },
+    {
+      "id": "ork_w3",
+      "name": "Chaeron South Staging",
+      "shortName": "Chaer. S",
+      "terrain": "wasteland",
+      "isOrkTerritory": true,
+      "ring": [
+        "ch3",
+        "v163",
+        "ch4",
+        "j4",
+        "w4",
+        "w3",
+        "j3"
+      ]
+    },
+    {
+      "id": "ork_w45",
+      "name": "Palidus West Staging",
+      "shortName": "Pal. W Ork",
+      "terrain": "wasteland",
+      "ring": [
+        "v227",
+        "ch5",
+        "sx0",
+        "v159",
+        "v228"
+      ],
+      "isOrkTerritory": true
+    },
+    {
+      "id": "ork_w6",
+      "name": "Minos Upper Staging",
+      "shortName": "Minos N",
+      "terrain": "wasteland",
+      "isOrkTerritory": true,
+      "ring": [
+        "j7",
+        "w7",
+        "w6",
+        "j6",
+        "v160"
+      ]
+    },
+    {
+      "id": "ork_w8",
+      "name": "Styx Mid Ork Plain",
+      "shortName": "Styx Ork M",
+      "terrain": "wasteland",
+      "isOrkTerritory": true,
+      "ring": [
+        "v161",
+        "j8",
+        "sx3",
+        "sx4"
+      ]
+    },
+    {
+      "id": "imp_b2",
+      "name": "Chaeron Mid Border",
+      "shortName": "Chaer. Mid",
+      "terrain": "wasteland",
+      "isBorderArea": true,
+      "ring": [
+        "nw3",
+        "v172",
+        "nw4",
+        "v163",
+        "ch3",
+        "v166",
+        "v155"
+      ]
+    },
+    {
+      "id": "imp_b4",
+      "name": "Palidus SW Border",
+      "shortName": "Pal. SW",
+      "terrain": "wasteland",
+      "isBorderArea": true,
+      "ring": [
+        "sx2",
+        "sx1",
+        "v162",
+        "sx0",
+        "pa3",
+        "sw1",
+        "sw2",
+        "sw3"
+      ]
+    },
+    {
+      "id": "palidus_sw_plain",
+      "name": "Styx Upper East Plain",
+      "shortName": "Styx E N",
+      "terrain": "wasteland",
+      "ring": [
+        "v168",
+        "sw3",
+        "sw2",
+        "pa6",
+        "pa7"
+      ]
+    },
+    {
+      "id": "diabolus_w_mid",
+      "name": "Diabolus West Plain",
+      "shortName": "Diab. W",
+      "terrain": "wasteland",
+      "ring": [
+        "v172",
+        "nw3",
+        "nw2",
+        "db1",
+        "v177",
+        "db2",
+        "v173",
+        "v174"
+      ]
+    },
+    {
+      "id": "diabolus_bay",
+      "name": "Diabolus East Bay",
+      "shortName": "Diab. Bay",
+      "terrain": "wasteland",
+      "ring": [
+        "v177",
+        "db1",
+        "db0",
+        "di0",
+        "v179",
+        "di1",
+        "v178",
+        "di2"
+      ]
+    },
+    {
+      "id": "fac_ne_ash",
+      "name": "NE Ash Waste Factory",
+      "shortName": "NE Ash Fac",
+      "terrain": "ash_waste",
+      "ring": [
+        "ha3",
+        "eu1",
+        "eu3",
+        "an2",
+        "v186",
+        "an1"
+      ],
+      "initialStructureId": "struct_fac_ne_ash"
+    },
+    {
+      "id": "ash_ne_nw",
+      "name": "NE Ash Waste NW",
+      "shortName": "NE Ash NW",
+      "terrain": "ash_waste",
+      "ring": [
+        "v184",
+        "ha4",
+        "v181",
+        "ha3",
+        "an1"
+      ]
+    },
+    {
+      "id": "ash_ne_sw",
+      "name": "NE Ash Waste SW",
+      "shortName": "NE Ash SW",
+      "terrain": "ash_waste",
+      "ring": [
+        "an1",
+        "v186",
+        "an4",
+        "v185",
+        "ha5",
+        "v184"
+      ]
+    },
+    {
+      "id": "ash_ne_ne",
+      "name": "NE Ash Waste NE",
+      "shortName": "NE Ash NE",
+      "terrain": "ash_waste",
+      "ring": [
+        "an3",
+        "an2",
+        "eu3",
+        "eu5",
+        "v188",
+        "v190"
+      ]
+    },
+    {
+      "id": "ash_ne_east",
+      "name": "NE Ash Waste East",
+      "shortName": "NE Ash E",
+      "terrain": "ash_waste",
+      "ring": [
+        "an5",
+        "an3",
+        "v190",
+        "v188",
+        "eu6",
+        "v189"
+      ]
+    },
+    {
+      "id": "acheron_hive",
+      "name": "Acheron Hive",
+      "shortName": "ACHERON",
+      "terrain": "wasteland",
+      "ring": [
+        "ac3",
+        "ac4",
+        "ac1",
+        "v187",
+        "an7",
+        "v192",
+        "v191",
+        "v193"
+      ],
+      "initialStructureId": "struct_hive_acheron"
+    },
+    {
+      "id": "acheron_nw_plain",
+      "name": "Eumendies South Plain",
+      "shortName": "Eum. S Pln",
+      "terrain": "wasteland",
+      "ring": [
+        "di4",
+        "v180",
+        "di5",
+        "ha4",
+        "v184",
+        "ha5",
+        "v185",
+        "an4",
+        "an6",
+        "an7",
+        "v187",
+        "ac1",
+        "ca4",
+        "ca1",
+        "ha6",
+        "v196"
+      ]
+    },
+    {
+      "id": "fac_south_diablo",
+      "name": "Diablo South Factory",
+      "shortName": "Diab. Fac",
+      "terrain": "wasteland",
+      "ring": [
+        "v196",
+        "ha8",
+        "db4",
+        "db3",
+        "db2",
+        "v177",
+        "di2",
+        "di3",
+        "di4"
+      ],
+      "initialStructureId": "struct_fac_south_diablo"
+    },
+    {
+      "id": "ash_central_nw",
+      "name": "Central Ash Waste W",
+      "shortName": "Cent. Ash W",
+      "terrain": "ash_waste",
+      "ring": [
+        "v198",
+        "v197",
+        "ha8",
+        "v196",
+        "ha6",
+        "ca1"
+      ]
+    },
+    {
+      "id": "plutus_north",
+      "name": "Plutus North Plain",
+      "shortName": "Plutus N",
+      "terrain": "wasteland",
+      "ring": [
+        "v199",
+        "ca5",
+        "v200",
+        "ca4",
+        "ac1",
+        "ac4",
+        "v201"
+      ]
+    },
+    {
+      "id": "fac_central_east",
+      "name": "Central-East Factory",
+      "shortName": "Cent-E Fac",
+      "terrain": "wasteland",
+      "ring": [
+        "ce1",
+        "ca5",
+        "v199",
+        "ac5",
+        "ce8",
+        "v203",
+        "ce7",
+        "v205",
+        "v220"
+      ],
+      "initialStructureId": "struct_fac_central_east"
+    },
+    {
+      "id": "hemlock_east_plain",
+      "name": "Hemlock East Plain",
+      "shortName": "Hem. East",
+      "terrain": "wasteland",
+      "ring": [
+        "ce6",
+        "v218",
+        "ce5",
+        "v205",
+        "ce7",
+        "v206",
+        "fe6",
+        "v208"
       ]
     },
     {
@@ -1658,15 +1967,30 @@
       "name": "SE Coast Factory West",
       "shortName": "SE Fac W",
       "terrain": "wasteland",
-      "initialStructureId": "struct_fac_se_coast_w",
       "ring": [
+        "fe11",
+        "fe9",
+        "fe8",
         "ce6",
+        "v208",
+        "v211"
+      ],
+      "initialStructureId": "struct_fac_se_coast_w"
+    },
+    {
+      "id": "skeletus_west_plain",
+      "name": "Skeletus West Plain",
+      "shortName": "Skel. W",
+      "terrain": "wasteland",
+      "ring": [
+        "v208",
         "fe6",
+        "v207",
         "sk2",
         "sk3",
-        "fe7",
-        "fe10",
-        "fe8"
+        "v209",
+        "v210",
+        "v211"
       ]
     },
     {
@@ -1674,42 +1998,133 @@
       "name": "SE Coast Supply Factory",
       "shortName": "SE Sup Fac",
       "terrain": "wasteland",
-      "initialStructureId": "struct_fac_se_coast_e",
-      "supplyFaction": "imperial",
       "ring": [
-        "fe10",
-        "fe7",
-        "sk3",
+        "v211",
+        "v210",
         "sk4",
         "fe11"
-      ]
+      ],
+      "supplyFaction": "imperial",
+      "initialStructureId": "struct_fac_se_coast_e"
     },
     {
       "id": "tartarus_hive",
       "name": "Tartarus Hive",
       "shortName": "TARTARUS",
       "terrain": "wasteland",
-      "initialStructureId": "struct_hive_tartarus",
       "supplyFaction": "imperial",
       "ring": [
+        "v209",
+        "sk3",
         "sk2",
         "x6",
-        "x7",
-        "sk5",
-        "sk3"
+        "x7"
+      ],
+      "initialStructureId": "struct_hive_tartarus"
+    },
+    {
+      "id": "stygies_central_mid",
+      "name": "Stygies Mid-East Plain",
+      "shortName": "Stygies M",
+      "terrain": "wasteland",
+      "ring": [
+        "v214",
+        "in6",
+        "in5",
+        "ha11",
+        "v204",
+        "v219",
+        "ce3",
+        "v215"
       ]
     },
     {
-      "id": "tartarus_south_tip",
-      "name": "Skeletus Mouth Plain",
-      "shortName": "Skel. S",
+      "id": "turn_chart_north",
+      "name": "South-West Heartland",
+      "shortName": "SW Heart",
       "terrain": "wasteland",
       "ring": [
-        "sk3",
-        "sk5",
-        "x7",
-        "x8",
-        "sk4"
+        "v215",
+        "ce3",
+        "v217",
+        "ce4",
+        "ha14",
+        "in12",
+        "v216"
+      ]
+    },
+    {
+      "id": "helsreach_east_bay",
+      "name": "Helsreach East Bay",
+      "shortName": "Hels. E Bay",
+      "terrain": "wasteland",
+      "ring": [
+        "v216",
+        "in12",
+        "in9",
+        "v167"
+      ]
+    },
+    {
+      "id": "central_south_plain",
+      "name": "Central-South Plain",
+      "shortName": "Cent-S Pln",
+      "terrain": "wasteland",
+      "ring": [
+        "v217",
+        "ce3",
+        "v219",
+        "v204",
+        "ce1",
+        "v220",
+        "v205",
+        "ce5",
+        "v218"
+      ]
+    },
+    {
+      "id": "infernus_east",
+      "name": "Infernus East Bank",
+      "shortName": "Inf. East",
+      "terrain": "wasteland",
+      "ring": [
+        "v223",
+        "in2",
+        "ha10",
+        "ha11",
+        "in5",
+        "v225",
+        "v226"
+      ]
+    },
+    {
+      "id": "infernus_hive",
+      "name": "Infernus Hive",
+      "shortName": "INFERNUS",
+      "terrain": "wasteland",
+      "ring": [
+        "v225",
+        "pa4",
+        "in4",
+        "v223",
+        "v226"
+      ],
+      "initialStructureId": "struct_hive_infernus"
+    },
+    {
+      "id": "ork_w4",
+      "name": "Palidus NW Staging",
+      "shortName": "Pal. NW Ork",
+      "terrain": "wasteland",
+      "isOrkTerritory": true,
+      "ring": [
+        "v159",
+        "v156",
+        "j5",
+        "j4",
+        "ch4",
+        "v227",
+        "v228"
       ]
     }
   ],
@@ -1726,17 +2141,42 @@
     },
     {
       "a": "ch2",
+      "b": "v165",
+      "name": "Chaeron"
+    },
+    {
+      "a": "v165",
+      "b": "v155",
+      "name": "Chaeron"
+    },
+    {
+      "a": "v155",
+      "b": "v166",
+      "name": "Chaeron"
+    },
+    {
+      "a": "v166",
       "b": "ch3",
       "name": "Chaeron"
     },
     {
-      "a": "ch3",
-      "b": "ch4",
+      "a": "ch4",
+      "b": "v163",
       "name": "Chaeron"
     },
     {
-      "a": "ch4",
-      "b": "ch5",
+      "a": "v163",
+      "b": "ch3",
+      "name": "Chaeron"
+    },
+    {
+      "a": "ch5",
+      "b": "v227",
+      "name": "Chaeron"
+    },
+    {
+      "a": "v227",
+      "b": "ch4",
       "name": "Chaeron"
     },
     {
@@ -1751,12 +2191,22 @@
     },
     {
       "a": "j8",
+      "b": "v161",
+      "name": "Minos"
+    },
+    {
+      "a": "v161",
       "b": "j9",
       "name": "Minos"
     },
     {
-      "a": "sx0",
-      "b": "sx1",
+      "a": "sx1",
+      "b": "v162",
+      "name": "Styx"
+    },
+    {
+      "a": "v162",
+      "b": "sx0",
       "name": "Styx"
     },
     {
@@ -1785,8 +2235,13 @@
       "name": "Diabolus"
     },
     {
-      "a": "db1",
-      "b": "db2",
+      "a": "db2",
+      "b": "v177",
+      "name": "Diabolus"
+    },
+    {
+      "a": "v177",
+      "b": "db1",
       "name": "Diabolus"
     },
     {
@@ -1820,28 +2275,38 @@
       "name": "Eumendies"
     },
     {
-      "a": "eu5",
-      "b": "eu6",
+      "a": "eu6",
+      "b": "v188",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v188",
+      "b": "eu5",
       "name": "Eumendies"
     },
     {
       "a": "eu6",
+      "b": "v189",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v189",
       "b": "eu7",
       "name": "Eumendies"
     },
     {
       "a": "eu7",
+      "b": "v191",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v191",
+      "b": "v192",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v192",
       "b": "an7",
-      "name": "Eumendies"
-    },
-    {
-      "a": "ha3",
-      "b": "ha4",
-      "name": "Eumendies"
-    },
-    {
-      "a": "ha4",
-      "b": "ha5",
       "name": "Eumendies"
     },
     {
@@ -1866,6 +2331,11 @@
     },
     {
       "a": "ca3",
+      "b": "v224",
+      "name": "Stygies"
+    },
+    {
+      "a": "v224",
       "b": "ha10",
       "name": "Stygies"
     },
@@ -1886,6 +2356,11 @@
     },
     {
       "a": "in6",
+      "b": "v214",
+      "name": "Stygies"
+    },
+    {
+      "a": "v214",
       "b": "in7",
       "name": "Stygies"
     },
@@ -1893,16 +2368,6 @@
       "a": "in7",
       "b": "in8",
       "name": "Stygies"
-    },
-    {
-      "a": "in8",
-      "b": "in9",
-      "name": "Stygies"
-    },
-    {
-      "a": "in3",
-      "b": "in5",
-      "name": "Infernus"
     },
     {
       "a": "pa9",
@@ -1915,8 +2380,13 @@
       "name": "Plutus"
     },
     {
-      "a": "ca5",
-      "b": "ac5",
+      "a": "ac5",
+      "b": "v199",
+      "name": "Plutus"
+    },
+    {
+      "a": "v199",
+      "b": "ca5",
       "name": "Plutus"
     },
     {
@@ -1936,28 +2406,33 @@
     },
     {
       "a": "ce8",
+      "b": "v203",
+      "name": "Hemlock"
+    },
+    {
+      "a": "v203",
       "b": "ce7",
       "name": "Hemlock"
     },
     {
       "a": "ce7",
+      "b": "v205",
+      "name": "Hemlock"
+    },
+    {
+      "a": "v205",
       "b": "ce5",
       "name": "Hemlock"
     },
     {
       "a": "ce5",
-      "b": "ce6",
+      "b": "v218",
       "name": "Hemlock"
     },
     {
-      "a": "x5",
-      "b": "sk1",
-      "name": "Skeletus"
-    },
-    {
-      "a": "sk1",
-      "b": "sk2",
-      "name": "Skeletus"
+      "a": "v218",
+      "b": "ce6",
+      "name": "Hemlock"
     },
     {
       "a": "sk2",
@@ -1966,8 +2441,78 @@
     },
     {
       "a": "sk3",
+      "b": "v209",
+      "name": "Skeletus"
+    },
+    {
+      "a": "v209",
+      "b": "v210",
+      "name": "Skeletus"
+    },
+    {
+      "a": "v210",
       "b": "sk4",
       "name": "Skeletus"
+    },
+    {
+      "a": "in8",
+      "b": "pa8",
+      "name": "Stygies"
+    },
+    {
+      "a": "pa8",
+      "b": "pa9",
+      "name": "Stygies"
+    },
+    {
+      "a": "v175",
+      "b": "db5",
+      "name": "Diabolus"
+    },
+    {
+      "a": "v176",
+      "b": "v175",
+      "name": "Diabolus"
+    },
+    {
+      "a": "ha1",
+      "b": "ha0",
+      "name": "Eumendies"
+    },
+    {
+      "a": "ha3",
+      "b": "v181",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v181",
+      "b": "ha1",
+      "name": "Eumendies"
+    },
+    {
+      "a": "an7",
+      "b": "v187",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v187",
+      "b": "ac1",
+      "name": "Eumendies"
+    },
+    {
+      "a": "ac4",
+      "b": "ac1",
+      "name": "Eumendies"
+    },
+    {
+      "a": "v225",
+      "b": "in5",
+      "name": "Infernus"
+    },
+    {
+      "a": "pa4",
+      "b": "v225",
+      "name": "Infernus"
     }
   ],
   "customMarkers": []

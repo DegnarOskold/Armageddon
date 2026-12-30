@@ -25,6 +25,7 @@ import {
 import { getOutOfSupplyAreas } from '../engine/supply';
 import { getLegalImperialDeployAreas } from '../engine/production';
 import { getValidSpecialCardTargets } from '../engine/specialCards';
+import { getLegalFreeSetupAreas } from '../data/setup';
 import { TUTORIAL_BY_ID } from '../data/tutorials';
 import { useGameStore } from '../store/gameStore';
 
@@ -37,13 +38,14 @@ export const BoardMap: React.FC = () => {
     combatAttackerAreaIds,
     pendingSpecialCardId,
     deployingReadyCounterId,
+    selectedSetupCounterId,
     isReplayingAi,
     aiReplayEvents,
     aiReplayIndex,
     selectArea,
   } = useGameStore();
 
-  // Pan & Zoom state (up to 3.8x for comfortable one-handed tapping on all 64 zones)
+  // Pan & Zoom state (up to 3.8x for comfortable one-handed tapping on all 83 zones)
   const [scale, setScale] = useState(1.0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -77,6 +79,13 @@ export const BoardMap: React.FC = () => {
     if (!gameState || !deployingReadyCounterId) return new Set<string>();
     return new Set(getLegalImperialDeployAreas(gameState, deployingReadyCounterId));
   }, [gameState, deployingReadyCounterId]);
+
+  const freeSetupLegalAreas = useMemo(() => {
+    if (!gameState || gameState.segment !== 'setup' || !selectedSetupCounterId) {
+      return new Set<string>();
+    }
+    return new Set(getLegalFreeSetupAreas(gameState, selectedSetupCounterId));
+  }, [gameState, selectedSetupCounterId]);
 
   const oosImperialAreas = useMemo(() => {
     if (!gameState) return new Set<string>();
@@ -329,6 +338,7 @@ export const BoardMap: React.FC = () => {
             const isRetreatDest = retreatAreas.has(area.id);
             const isSpecialTarget = specialTargetAreas.has(area.id);
             const isDeployTarget = deployAreas.has(area.id);
+            const isFreeSetupTarget = freeSetupLegalAreas.has(area.id);
             const isCombatTarget = combatTargetAreaId === area.id;
             const isCombatAttacker = combatAttackerAreaIds.includes(area.id);
             const isTutorialFocus = tutorialFocusAreas.has(area.id);
@@ -348,6 +358,9 @@ export const BoardMap: React.FC = () => {
             } else if (isReachable) {
               stroke = '#38bdf8';
               strokeWidth = 3.8;
+            } else if (isFreeSetupTarget) {
+              stroke = '#38bdf8';
+              strokeWidth = 2.6;
             } else if (isRetreatDest || isSpecialTarget || isDeployTarget) {
               stroke = '#facc15';
               strokeWidth = 4;
@@ -388,11 +401,11 @@ export const BoardMap: React.FC = () => {
                 )}
 
                 {/* Interactive Highlight Fill */}
-                {(isReachable || isSpecialTarget || isDeployTarget || isRetreatDest) && (
+                {(isReachable || isSpecialTarget || isDeployTarget || isRetreatDest || isFreeSetupTarget) && (
                   <path
                     d={area.svgPath}
-                    fill={isReachable ? '#38bdf8' : '#facc15'}
-                    fillOpacity="0.24"
+                    fill={isReachable || isFreeSetupTarget ? '#38bdf8' : '#facc15'}
+                    fillOpacity={isFreeSetupTarget ? '0.14' : '0.24'}
                     pointerEvents="none"
                   />
                 )}

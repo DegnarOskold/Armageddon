@@ -196,6 +196,7 @@ export function startPhase(state: GameState, phaseIndex: 0 | 1): GameState {
   next.currentPhaseIndex = phaseIndex;
   next.currentPhase = phase;
   next.hasShiftedProductionThisPhase = false;
+  next.purchasedThisBuildPhase = [];
 
   if (phase === 'build') {
     if (next.activeFaction === 'imperial') {

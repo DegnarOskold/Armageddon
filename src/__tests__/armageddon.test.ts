@@ -13,7 +13,15 @@ import {
   isRiverBetween,
 } from '../data/map';
 import { calculateOddsColumn, lookupCRT } from '../data/crt';
-import { createCampaignState } from '../data/setup';
+import {
+  autoFillRemainingFreeSetup,
+  createCampaignState,
+  finishFreeSetup,
+  getFreeSetupTrayCounterIds,
+  getLegalFreeSetupAreas,
+  placeFreeSetupCounter,
+  unplaceFreeSetupCounter,
+} from '../data/setup';
 import { TUTORIAL_SCENARIOS } from '../data/tutorials';
 import { MARTIAL_SOUNDTRACKS } from '../audio/soundtracks';
 import {
@@ -33,6 +41,7 @@ import {
 import { computeSuppliedAreas, getOutOfSupplyAreas, performSupplyCheck } from '../engine/supply';
 import {
   advanceProductionTrack,
+  cancelImperialPurchase,
   getAvailableImperialBuildPoints,
   getOrkRebuildAllowance,
   purchaseImperialUnit,
@@ -92,16 +101,16 @@ describe('1992 Battle for Armageddon — Base Box & Authentic Map Integrity', ()
     expect(SPECIAL_CARDS.filter((c) => c.faction === 'ork').length).toBe(6);
   });
 
-  it('verifies authentic 78-zone 1992 Armageddon Secundus planar topology, landmarks, and 20 BP', () => {
-    expect(MAP_AREAS.length).toBe(78);
+  it('verifies authentic 83-zone calibrated 1992 Armageddon Secundus planar topology, landmarks, and 20 BP', () => {
+    expect(MAP_AREAS.length).toBe(83);
     expect(ORK_SUPPLY_AREA_IDS.length).toBe(6);
     expect(IMPERIAL_SUPPLY_AREA_IDS.length).toBe(5);
-    expect(ORK_TERRITORY_AREA_IDS.length).toBe(12);
+    expect(ORK_TERRITORY_AREA_IDS.length).toBe(16);
     expect(IMPERIAL_BORDER_AREA_IDS.length).toBe(6);
     expect(ORK_BORDER_SEGMENTS.length).toBeGreaterThanOrEqual(6);
     expect(MAP_AREAS.filter((a) => a.terrain === 'mountain').length).toBe(2);
-    expect(MAP_AREAS.filter((a) => a.terrain === 'ash_waste').length).toBe(12);
-    expect(MAP_AREAS.filter((a) => a.terrain === 'jungle').length).toBe(7);
+    expect(MAP_AREAS.filter((a) => a.terrain === 'ash_waste').length).toBe(13);
+    expect(MAP_AREAS.filter((a) => a.terrain === 'jungle').length).toBe(6);
 
     const state = createCampaignState('warboss', createRng(42));
     expect(state.buildPoints).toBe(20);
@@ -170,14 +179,14 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     expect(afterStrat.initiativeWinner).toBe('ork');
     expect(afterStrat.activeFaction).toBe('ork');
 
-    // ork_w3 (Goffs + Ghazghkull) borders imp_b2 (Imperial border)!
-    const orkPreview = previewCombat(afterStrat, ['ork_w3'], 'imp_b2', 'ork');
+    // ork_w4 (Goffs + Ghazghkull) borders imp_b3 (Imperial border)!
+    const orkPreview = previewCombat(afterStrat, ['ork_w4'], 'imp_b3', 'ork');
     expect(orkPreview).not.toBeNull();
     expect(orkPreview?.modifiers.some((m) => m.label.includes('Turn 1 Surprise') && m.value === 1)).toBe(
       true
     );
 
-    const impPreview = previewCombat(afterStrat, ['imp_b2'], 'ork_w3', 'imperial');
+    const impPreview = previewCombat(afterStrat, ['imp_b3'], 'ork_w4', 'imperial');
     expect(impPreview).not.toBeNull();
     expect(impPreview?.modifiers.some((m) => m.label.includes('Turn 1 Surprise'))).toBe(false);
   });
@@ -193,13 +202,13 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     expect(lookupCRT('7:1', 1)).toBe('DW');
 
     // Authentic 1992 River Stygies check: stygies_central_mid -> fac_south_palidus IS across River Stygies,
-    // while infernus_sw -> fac_south_palidus is NOT!
+    // while infernus_south -> fac_south_palidus is NOT!
     expect(isRiverBetween('stygies_central_mid', 'fac_south_palidus')).toBe(true);
-    expect(isRiverBetween('infernus_sw', 'fac_south_palidus')).toBe(false);
-    // Authentic River Eumendies check: ash_ne_1 -> diablo_east IS across River Eumendies,
-    // while diablo_east -> hades_hive is NOT!
-    expect(isRiverBetween('ash_ne_1', 'diablo_east')).toBe(true);
-    expect(isRiverBetween('diablo_east', 'hades_hive')).toBe(false);
+    expect(isRiverBetween('infernus_south', 'fac_south_palidus')).toBe(false);
+    // Authentic River Eumendies check: ash_ne_nw -> hades_hive IS across River Eumendies,
+    // while eum_coast_1 -> hades_hive is NOT!
+    expect(isRiverBetween('ash_ne_nw', 'hades_hive')).toBe(true);
+    expect(isRiverBetween('eum_coast_1', 'hades_hive')).toBe(false);
 
     const state = createCampaignState('warboss', createRng(7));
     state.turn = 2;
@@ -207,7 +216,7 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     state.counters['imp_fort_1'].location = 'fac_south_palidus';
     state.counters['imp_guard_1'].location = 'fac_south_palidus';
     state.counters['ork_goff_boyz_1'].location = 'stygies_central_mid';
-    state.counters['ork_goff_boyz_2'].location = 'infernus_sw';
+    state.counters['ork_goff_boyz_2'].location = 'infernus_south';
 
     const riverOnly = previewCombat(state, ['stygies_central_mid'], 'fac_south_palidus', 'ork');
     expect(riverOnly?.allAcrossRiver).toBe(true);
@@ -215,7 +224,7 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
 
     const mixed = previewCombat(
       state,
-      ['stygies_central_mid', 'infernus_sw'],
+      ['stygies_central_mid', 'infernus_south'],
       'fac_south_palidus',
       'ork'
     );
@@ -236,9 +245,9 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     expect(Object.keys(getLegalMoveDestinations(moved!.state, ['imp_rr_1'])).length).toBe(0);
 
     // 2. Ork Tribe separation blocks Evil Sunz entering Goff area, while Ghazghkull CAN
-    expect(canCounterEnterArea(state, 'ork_sunz_bike_1', 'ork_w3', true)).toBe(false);
-    expect(getAreaOrkTribe(state, 'ork_w3')).toBe('goffs');
-    expect(canCounterEnterArea(state, 'ork_ghazghkull', 'ork_w5', true)).toBe(true);
+    expect(canCounterEnterArea(state, 'ork_sunz_bike_1', 'ork_w4', true)).toBe(false);
+    expect(getAreaOrkTribe(state, 'ork_w4')).toBe('goffs');
+    expect(canCounterEnterArea(state, 'ork_ghazghkull', 'ork_w7', true)).toBe(true);
 
     // 3. Yarrick saves Hades Hive + Fortification from DW retreat!
     state.activeFaction = 'ork';
@@ -246,10 +255,10 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     state.counters['imp_guard_7'].location = 'pool';
     state.counters['imp_gang_1'].location = 'pool';
     // Hades now has Hive (2) * Fort (2) = 4 DEF + Yarrick!
-    state.counters['ork_goff_gargant_1'].location = 'diablo_east'; // 8
-    state.counters['ork_goff_gargant_2'].location = 'diablo_east'; // 7
-    state.counters['ork_goff_nobz_1'].location = 'diablo_east'; // 6 => 21 vs 4 => 5:1, roll 3 = DW!
-    const dwRes = resolveCombat(state, ['diablo_east'], 'hades_hive', {
+    state.counters['ork_goff_gargant_1'].location = 'eum_coast_1'; // 8 (land approach to Hades!)
+    state.counters['ork_goff_gargant_2'].location = 'eum_coast_1'; // 7
+    state.counters['ork_goff_nobz_1'].location = 'eum_coast_1'; // 6 => 21 vs 4 => 5:1, roll 3 = DW!
+    const dwRes = resolveCombat(state, ['eum_coast_1'], 'hades_hive', {
       fixedRoll: 3,
       useReroll: false,
       autoResolveChoices: true,
@@ -268,14 +277,14 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
 
     state.activeFaction = 'ork';
     state.turn = 3;
-    // Place Blood Angels alone at imp_b2 (remove border units/fort)
-    state.counters['imp_fort_2'].location = 'pool';
+    // Place Blood Angels alone at imp_b3 (remove border units/fort)
+    state.counters['imp_fort_3'].location = 'pool';
     state.counters['imp_titan_1'].location = 'pool';
     state.counters['imp_tank_1'].location = 'pool';
-    state.counters['imp_guard_2'].location = 'pool';
-    state.counters['imp_sm_blood_angels'].location = 'imp_b2';
+    state.counters['imp_guard_3'].location = 'pool';
+    state.counters['imp_sm_blood_angels'].location = 'imp_b3';
 
-    // Put heavy Goff stacks in ork_w3 (8+6+6=20) & ash_palidus_w (7+6+6=19) — both adjacent to imp_b2 (and ash_palidus_w has no river!) => 39 vs 7 = 5:1, roll 5 = DE!
+    // Put heavy Goff stacks in ork_w4 (8+6+6=20) & ash_palidus_w (7+6+6=19) — both adjacent to imp_b3 (ash_palidus_w is land!) => 39 vs 7 = 5:1, roll 5 = DE!
     Object.values(state.counters).forEach((c) => {
       if (c.location === 'ash_palidus_w') c.location = 'pool';
     });
@@ -283,7 +292,7 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     state.counters['ork_goff_nobz_2'].location = 'ash_palidus_w';
     state.counters['ork_goff_heavy_2'].location = 'ash_palidus_w';
 
-    const res1 = resolveCombat(state, ['ork_w3', 'ash_palidus_w'], 'imp_b2', {
+    const res1 = resolveCombat(state, ['ork_w4', 'ash_palidus_w'], 'imp_b3', {
       fixedRoll: 5,
       useReroll: false,
       autoResolveChoices: true,
@@ -291,17 +300,28 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     expect(res1?.result).toBe('DE');
     expect(res1!.state.counters['imp_sm_blood_angels'].flipped).toBe(true);
     expect(res1!.state.counters['imp_sm_blood_angels'].location).not.toBe('eliminated');
-    expect(res1!.state.counters['imp_sm_blood_angels'].location).not.toBe('imp_b2');
+    expect(res1!.state.counters['imp_sm_blood_angels'].location).not.toBe('imp_b3');
   });
 
-  it('executes Production Track shifts, Supply OOS double saves at Hades, and Reconstruction', () => {
+  it('executes Production Track shifts, Pre-Commit Build Cancel, Supply OOS double saves at Hades, and Reconstruction', () => {
     let state = createCampaignState('warboss', createRng(77));
     state.turn = 2;
     state.buildPointsRemainingThisPhase = 20;
 
-    // Return a Fortification to pool so we can buy it cleanly (since 8 forts start deployed on 6 borders + Hades + Helsreach!)
+    // Return a Fortification to pool so we can buy it cleanly
     state.counters['imp_fort_1'].location = 'pool';
     state = purchaseImperialUnit(state, 'imp_fort_1')!;
+    state = purchaseImperialUnit(state, 'imp_tank_3')!;
+    expect(state.buildPointsRemainingThisPhase).toBe(15);
+    expect(state.purchasedThisBuildPhase).toEqual(['imp_fort_1', 'imp_tank_3']);
+
+    // Cancel mistaken purchase before committing -> full BP refund!
+    state = cancelImperialPurchase(state, 'imp_tank_3')!;
+    expect(state.buildPointsRemainingThisPhase).toBe(18);
+    expect(state.counters['imp_tank_3'].location).toBe('pool');
+    expect(state.purchasedThisBuildPhase).toEqual(['imp_fort_1']);
+
+    // Re-buy tank and commit track shift
     state = purchaseImperialUnit(state, 'imp_tank_3')!;
     expect(state.buildPointsRemainingThisPhase).toBe(15);
     expect(state.counters['imp_fort_1'].location).toBe('box1');
@@ -310,10 +330,13 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     state = advanceProductionTrack(state);
     expect(state.counters['imp_fort_1'].location).toBe('ready');
     expect(state.counters['imp_tank_3'].location).toBe('box2');
+    expect(state.purchasedThisBuildPhase).toEqual([]);
+    // Cannot cancel after committing/advancing track!
+    expect(cancelImperialPurchase(state, 'imp_fort_1')).toBeNull();
 
-    // Supply Check test: isolate Hades Hive by blocking all 3 of its land approaches!
+    // Supply Check test: isolate Hades Hive by blocking all 3 of its land/river approaches!
     state.counters['ork_goff_boyz_1'].location = 'hades_west';
-    state.counters['ork_goff_boyz_2'].location = 'diablo_east';
+    state.counters['ork_goff_boyz_2'].location = 'ash_ne_nw';
     state.counters['ork_goff_boyz_3'].location = 'eum_coast_1';
 
     const supplied = computeSuppliedAreas(state, 'imperial');
@@ -339,6 +362,36 @@ describe('1992 Battle for Armageddon — Core Rules Engine', () => {
     expect(afterRec).not.toBeNull();
     expect(hasSmokingRuins(afterRec!.state, 'hades_hive')).toBeNull();
     expect(afterRec!.state.buildPoints).toBe(20);
+  });
+
+  it('supports Free Setup Phase (manual place, pickup, HDF hive constraint, auto-fill, and finish)', () => {
+    let state = createCampaignState('warboss', createRng(123), 'free');
+    expect(state.segment).toBe('setup');
+    expect(getFreeSetupTrayCounterIds(state).length).toBe(30);
+
+    // Hive Defence Force can ONLY deploy on intact Hives (5 areas)
+    const hdfAreas = getLegalFreeSetupAreas(state, 'imp_hdf_1');
+    expect(hdfAreas.length).toBe(5);
+    expect(hdfAreas).toContain('hades_hive');
+    expect(hdfAreas).not.toContain('imp_b1');
+
+    // Place & pick up back to tray
+    state = placeFreeSetupCounter(state, 'imp_yarrick', 'helsreach_hive')!;
+    expect(state.counters['imp_yarrick'].location).toBe('helsreach_hive');
+    expect(getFreeSetupTrayCounterIds(state).length).toBe(29);
+
+    state = unplaceFreeSetupCounter(state, 'imp_yarrick')!;
+    expect(state.counters['imp_yarrick'].location).toBe('setup_tray');
+    expect(getFreeSetupTrayCounterIds(state).length).toBe(30);
+
+    // Cannot finish until all 30 units placed
+    expect(finishFreeSetup(state)).toBeNull();
+
+    // Auto-fill remaining & finish -> transitions cleanly to Turn 1 Strategy Segment!
+    state = autoFillRemainingFreeSetup(state);
+    expect(getFreeSetupTrayCounterIds(state).length).toBe(0);
+    const ready = finishFreeSetup(state)!;
+    expect(ready.segment).toBe('strategy');
   });
 
   it('evaluates Ork Victory (3+ Hives), Imperial Victory (5 Hives + Ghazghkull dead), and Turn 8 Draw', () => {
@@ -395,7 +448,7 @@ describe('Tutorials & 8 Looping Martial Soundtracks', () => {
   });
 });
 
-describe('Ork Heuristic AI — 20 Full 8-Turn Simulation Smoke Tests on Authentic 78-Zone Board', () => {
+describe('Ork Heuristic AI — 20 Full 8-Turn Simulation Smoke Tests on Authentic 83-Zone Board', () => {
   it('completes 20 full games across all 3 difficulties with zero illegal stacks or tribe mixing', () => {
     const difficulties: AIDifficulty[] = ['skirmish', 'warboss', 'ghazghkull'];
 
