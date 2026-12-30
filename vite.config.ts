@@ -14,9 +14,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {
-        name: 'Battle for Armageddon (1992)',
-        short_name: 'Armageddon 92',
-        description: 'Faithful 1992 Battle for Armageddon board game remake for iPhone 17 — Imperium vs Ork AI',
+        name: 'Armageddon Sandbox',
+        short_name: 'Armageddon',
+        description: 'Personal non-commercial solo strategy sandbox for private use.',
         theme_color: '#0d1117',
         background_color: '#0d1117',
         display: 'standalone',
