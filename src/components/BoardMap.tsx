@@ -13,6 +13,7 @@ import {
   getCombatUnitsInArea,
   getLegalMoveDestinations,
   getLegalRetreatDestinations,
+  getMobileUnitsInArea,
   getStackingCount,
   hasDante,
   hasGhazghkull,
@@ -86,6 +87,77 @@ export const BoardMap: React.FC = () => {
     }
     return new Set(getLegalFreeSetupAreas(gameState, selectedSetupCounterId));
   }, [gameState, selectedSetupCounterId]);
+
+  // Attackable Ork areas during Imperial Combat Phase (so player always sees legal attacks clearly!)
+  const attackableOrkAreas = useMemo(() => {
+    const out = new Set<string>();
+    if (
+      !gameState ||
+      gameState.activeFaction !== 'imperial' ||
+      gameState.currentPhase !== 'combat' ||
+      gameState.pendingCasualties.length > 0 ||
+      gameState.pendingRetreats.length > 0 ||
+      gameState.pendingAdvance
+    ) {
+      return out;
+    }
+
+    const canImpAreaAttack = (aId: string) => {
+      const units = getMobileUnitsInArea(gameState, aId, 'imperial');
+      return (
+        units.length > 0 &&
+        units.every((u) => !u.attackedThisPhase) &&
+        units.some((u) => getEffectiveStats(COUNTER_BY_ID[u.id], u.flipped).atk > 0)
+      );
+    };
+
+    // If an Imperial stack is selected (and no target picked yet), highlight ITS adjacent Ork targets!
+    if (!combatTargetAreaId && selectedAreaId && canImpAreaAttack(selectedAreaId)) {
+      for (const n of AREA_BY_ID[selectedAreaId]?.neighbors ?? []) {
+        if (
+          !gameState.attackedAreasThisPhase.includes(n.to) &&
+          getCombatUnitsInArea(gameState, n.to, 'ork').length > 0
+        ) {
+          out.add(n.to);
+        }
+      }
+      return out;
+    }
+
+    // Otherwise highlight every Ork area that has at least 1 adjacent eligible Imperial attacker!
+    for (const area of MAP_AREAS) {
+      if (area.isImpassable || gameState.attackedAreasThisPhase.includes(area.id)) continue;
+      if (getCombatUnitsInArea(gameState, area.id, 'ork').length === 0) continue;
+      if (area.neighbors.some((n) => canImpAreaAttack(n.to))) {
+        out.add(area.id);
+      }
+    }
+    return out;
+  }, [gameState, combatTargetAreaId, selectedAreaId]);
+
+  // Adjacent Imperial areas eligible to join an active combatTargetAreaId
+  const eligibleCombatAttackerAreas = useMemo(() => {
+    const out = new Set<string>();
+    if (
+      !gameState ||
+      !combatTargetAreaId ||
+      gameState.activeFaction !== 'imperial' ||
+      gameState.currentPhase !== 'combat'
+    ) {
+      return out;
+    }
+    for (const n of AREA_BY_ID[combatTargetAreaId]?.neighbors ?? []) {
+      const units = getMobileUnitsInArea(gameState, n.to, 'imperial');
+      if (
+        units.length > 0 &&
+        units.every((u) => !u.attackedThisPhase) &&
+        units.some((u) => getEffectiveStats(COUNTER_BY_ID[u.id], u.flipped).atk > 0)
+      ) {
+        out.add(n.to);
+      }
+    }
+    return out;
+  }, [gameState, combatTargetAreaId]);
 
   const oosImperialAreas = useMemo(() => {
     if (!gameState) return new Set<string>();
@@ -341,6 +413,10 @@ export const BoardMap: React.FC = () => {
             const isFreeSetupTarget = freeSetupLegalAreas.has(area.id);
             const isCombatTarget = combatTargetAreaId === area.id;
             const isCombatAttacker = combatAttackerAreaIds.includes(area.id);
+            const isEligibleAttacker =
+              !isCombatAttacker && eligibleCombatAttackerAreas.has(area.id);
+            const isAttackableOrk =
+              !isCombatTarget && attackableOrkAreas.has(area.id);
             const isTutorialFocus = tutorialFocusAreas.has(area.id);
             const isAiHighlight =
               activeAiEvent?.areaId === area.id ||
@@ -352,24 +428,30 @@ export const BoardMap: React.FC = () => {
             let stroke = area.isImpassable ? '#ef4444' : '#9f2b2b';
             let strokeWidth = area.isImpassable ? 2.2 : 1.5;
 
-            if (isSelected) {
+            if (isCombatTarget) {
+              stroke = '#ef4444';
+              strokeWidth = 4.5;
+            } else if (isCombatAttacker) {
+              stroke = '#f97316';
+              strokeWidth = 4;
+            } else if (isSelected) {
               stroke = '#fbbf24';
               strokeWidth = 4;
             } else if (isReachable) {
               stroke = '#38bdf8';
               strokeWidth = 3.8;
+            } else if (isEligibleAttacker) {
+              stroke = '#fbbf24';
+              strokeWidth = 3;
+            } else if (isAttackableOrk) {
+              stroke = '#f87171';
+              strokeWidth = 3.2;
             } else if (isFreeSetupTarget) {
               stroke = '#38bdf8';
               strokeWidth = 2.6;
             } else if (isRetreatDest || isSpecialTarget || isDeployTarget) {
               stroke = '#facc15';
               strokeWidth = 4;
-            } else if (isCombatTarget) {
-              stroke = '#ef4444';
-              strokeWidth = 4.2;
-            } else if (isCombatAttacker) {
-              stroke = '#f97316';
-              strokeWidth = 3.8;
             } else if (isAiHighlight) {
               stroke = '#22c55e';
               strokeWidth = 4;
@@ -409,8 +491,16 @@ export const BoardMap: React.FC = () => {
                     pointerEvents="none"
                   />
                 )}
-                {isCombatTarget && (
-                  <path d={area.svgPath} fill="#ef4444" fillOpacity="0.24" pointerEvents="none" />
+                {(isCombatTarget || isAttackableOrk) && (
+                  <path
+                    d={area.svgPath}
+                    fill="#ef4444"
+                    fillOpacity={isCombatTarget ? '0.28' : '0.16'}
+                    pointerEvents="none"
+                  />
+                )}
+                {isCombatAttacker && (
+                  <path d={area.svgPath} fill="#f97316" fillOpacity="0.18" pointerEvents="none" />
                 )}
 
                 {/* Tutorial Focus Pulse Ring */}

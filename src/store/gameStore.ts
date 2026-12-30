@@ -20,7 +20,10 @@ import {
   unplaceFreeSetupCounter,
 } from '../data/setup';
 import { TUTORIAL_BY_ID } from '../data/tutorials';
+import { AREA_BY_ID } from '../data/map';
+import { COUNTER_BY_ID, getEffectiveStats } from '../data/counters';
 import {
+  getMobileUnitsInArea,
   moveCounters,
   previewCombat,
   resolveCombat,
@@ -662,22 +665,57 @@ export const useGameStore = create<GameStore>((set, get) => {
 
       audioEngine.playSfx('select');
 
-      // 5. In Combat Phase, tapping an Ork area selects it as combat target!
+      // 5. In Imperial Combat Phase: support BOTH tapping an Ork target AND tapping your Imperial stack!
       if (
         gameState.activeFaction === 'imperial' &&
         gameState.currentPhase === 'combat' &&
         areaId
       ) {
+        const { combatTargetAreaId, combatAttackerAreaIds, selectedAreaId } = get();
+        const isEligibleImpAttackerArea = (aId: string) => {
+          const units = getMobileUnitsInArea(gameState, aId, 'imperial');
+          return (
+            units.length > 0 &&
+            units.every((u) => !u.attackedThisPhase) &&
+            units.some((u) => getEffectiveStats(COUNTER_BY_ID[u.id], u.flipped).atk > 0)
+          );
+        };
+
         const hasOrks = Object.values(gameState.counters).some(
           (c) => c.location === areaId && c.id.startsWith('ork_')
         );
+
         if (hasOrks) {
+          // Find adjacent eligible Imperial attacker stacks
+          const adjEligible = (AREA_BY_ID[areaId]?.neighbors ?? [])
+            .map((n) => n.to)
+            .filter(isEligibleImpAttackerArea);
+
+          // If user tapped their own adjacent Imperial stack first, pre-select it; otherwise pre-select all adjacent eligible stacks!
+          const initialAttackers =
+            selectedAreaId && adjEligible.includes(selectedAreaId)
+              ? [selectedAreaId]
+              : adjEligible;
+
           set({
             selectedAreaId: areaId,
             combatTargetAreaId: areaId,
-            combatAttackerAreaIds: [],
+            combatAttackerAreaIds: initialAttackers,
             selectedMoveCounterIds: [],
           });
+          return;
+        }
+
+        // If a combat target is already open and user taps an adjacent eligible Imperial area on the map, toggle it as an attacker!
+        if (
+          combatTargetAreaId &&
+          AREA_BY_ID[combatTargetAreaId]?.neighbors.some((n) => n.to === areaId) &&
+          isEligibleImpAttackerArea(areaId)
+        ) {
+          const nextAttackers = combatAttackerAreaIds.includes(areaId)
+            ? combatAttackerAreaIds.filter((id) => id !== areaId)
+            : [...combatAttackerAreaIds, areaId];
+          set({ combatAttackerAreaIds: nextAttackers });
           return;
         }
       }

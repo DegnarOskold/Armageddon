@@ -11,11 +11,12 @@ import {
   ArrowRight,
   ShieldAlert,
 } from 'lucide-react';
-import { AREA_BY_ID } from '../data/map';
+import { AREA_BY_ID, MAP_AREAS } from '../data/map';
 import { COUNTER_BY_ID, getEffectiveStats } from '../data/counters';
 import { CRT_RESULT_INFO } from '../data/crt';
 import { SPECIAL_CARD_BY_ID } from '../data/cards';
 import {
+  getCombatUnitsInArea,
   getCountersInArea,
   getLegalMoveDestinations,
   getMobileUnitsInArea,
@@ -276,20 +277,53 @@ export const BottomDock: React.FC = () => {
       ? Object.keys(getLegalMoveDestinations(gameState, selectedMoveCounterIds)).length
       : 0;
 
+  const isEligibleImpAttackerArea = (aId: string) => {
+    const units = getMobileUnitsInArea(gameState, aId, 'imperial');
+    return (
+      units.length > 0 &&
+      units.every((u) => !u.attackedThisPhase) &&
+      units.some((u) => getEffectiveStats(COUNTER_BY_ID[u.id], u.flipped).atk > 0)
+    );
+  };
+
   // Adjacent Imperial areas eligible to attack combatTargetAreaId
   const eligibleAttackerAreas =
     combatTargetAreaId && gameState.currentPhase === 'combat' && gameState.activeFaction === 'imperial'
       ? AREA_BY_ID[combatTargetAreaId].neighbors
           .map((n) => n.to)
-          .filter((aId) => {
-            const units = getMobileUnitsInArea(gameState, aId, 'imperial');
-            return (
-              units.length > 0 &&
-              units.every((u) => !u.attackedThisPhase) &&
-              units.some((u) => getEffectiveStats(COUNTER_BY_ID[u.id], u.flipped).atk > 0)
-            );
-          })
+          .filter(isEligibleImpAttackerArea)
       : [];
+
+  // Adjacent attackable Ork areas when an Imperial stack is selected during Combat Phase
+  const adjacentAttackableOrks =
+    selectedAreaId &&
+    !combatTargetAreaId &&
+    gameState.currentPhase === 'combat' &&
+    gameState.activeFaction === 'imperial' &&
+    isEligibleImpAttackerArea(selectedAreaId)
+      ? AREA_BY_ID[selectedAreaId].neighbors
+          .map((n) => n.to)
+          .filter(
+            (nId) =>
+              !gameState.attackedAreasThisPhase.includes(nId) &&
+              getCombatUnitsInArea(gameState, nId, 'ork').length > 0
+          )
+      : [];
+
+  const totalAttackableOrkCount =
+    gameState.currentPhase === 'combat' && gameState.activeFaction === 'imperial'
+      ? MAP_AREAS.filter(
+          (a) =>
+            !a.isImpassable &&
+            !gameState.attackedAreasThisPhase.includes(a.id) &&
+            getCombatUnitsInArea(gameState, a.id, 'ork').length > 0 &&
+            a.neighbors.some((n) => isEligibleImpAttackerArea(n.to))
+        ).length
+      : 0;
+
+  const targetAlreadyAttacked = Boolean(
+    combatTargetAreaId && gameState.attackedAreasThisPhase.includes(combatTargetAreaId)
+  );
 
   const combatPreview =
     combatTargetAreaId && combatAttackerAreaIds.length > 0
@@ -490,23 +524,64 @@ export const BottomDock: React.FC = () => {
           </div>
         )}
 
+      {/* Combat Phase Guidance Banner (when idle in Combat Phase) */}
+      {!hasBlockingPending &&
+        !combatTargetAreaId &&
+        !area &&
+        !pendingSpecialCardId &&
+        !deployingReadyCounterId &&
+        gameState.activeFaction === 'imperial' &&
+        gameState.currentPhase === 'combat' && (
+          <div className="px-3 py-2 bg-red-950/45 border-b border-red-500/35 flex items-center gap-2 text-[11px] text-red-100">
+            <Swords className="w-4 h-4 text-red-400 shrink-0" />
+            <span>
+              {totalAttackableOrkCount > 0 ? (
+                <>
+                  <strong className="text-red-300">Combat Phase:</strong> Tap any{' '}
+                  <strong className="text-red-200">red-outlined Ork area</strong> (or your adjacent
+                  Imperial stack) to attack.
+                </>
+              ) : (
+                <>
+                  <strong className="text-slate-300">Combat Phase:</strong> No adjacent Ork targets
+                  available — tap <strong>End Combat</strong>.
+                </>
+              )}
+            </span>
+          </div>
+        )}
+
       {/* Live Combat Builder Panel (when Ork area selected during Imperial Combat Phase) */}
       {!hasBlockingPending &&
         combatTargetAreaId &&
         gameState.activeFaction === 'imperial' &&
         gameState.currentPhase === 'combat' && (
           <div className="p-3 border-b border-slate-800 bg-slate-900/95 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs min-w-0">
                 <span className="font-bold text-red-400 uppercase">Target:</span>{' '}
                 <strong className="text-white">{AREA_BY_ID[combatTargetAreaId]?.name}</strong>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">
-                Select adjacent Imperial stacks
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[10px] font-mono text-slate-400">
+                  Tap stacks to toggle
+                </span>
+                <button
+                  type="button"
+                  onClick={() => selectArea(null)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                  aria-label="Cancel Combat Target"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
-            {eligibleAttackerAreas.length === 0 ? (
+            {targetAlreadyAttacked ? (
+              <p className="text-xs text-amber-300">
+                This area has already been attacked this Combat Phase (max 1 attack per area per phase).
+              </p>
+            ) : eligibleAttackerAreas.length === 0 ? (
               <p className="text-xs text-slate-400">
                 No adjacent Imperial stacks available to attack this area.
               </p>
@@ -630,7 +705,7 @@ export const BottomDock: React.FC = () => {
                 )}
               <button
                 type="button"
-                onClick={() => useGameStore.getState().selectArea(null)}
+                onClick={() => selectArea(null)}
                 className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
                 aria-label="Close Area Inspector"
               >
@@ -638,6 +713,37 @@ export const BottomDock: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* Direct One-Tap Attack Buttons when tapping your own Imperial stack during Combat Phase! */}
+          {gameState.activeFaction === 'imperial' &&
+            gameState.currentPhase === 'combat' &&
+            adjacentAttackableOrks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[10px] font-mono font-bold uppercase text-red-300">
+                  Attack Adjacent:
+                </span>
+                {adjacentAttackableOrks.map((targetId) => (
+                  <button
+                    key={targetId}
+                    type="button"
+                    onClick={() => selectArea(targetId)}
+                    className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-600 to-red-600 border border-amber-300/60 text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-95"
+                  >
+                    <Swords className="w-3 h-3" />
+                    {AREA_BY_ID[targetId]?.shortName}
+                  </button>
+                ))}
+              </div>
+            )}
+
+          {/* Helpful nudge if player taps an Ork stack while still in Movement Phase */}
+          {gameState.activeFaction === 'imperial' &&
+            gameState.currentPhase === 'movement' &&
+            getCombatUnitsInArea(gameState, area.id, 'ork').length > 0 && (
+              <div className="text-[10px] font-mono text-amber-300 bg-amber-950/50 border border-amber-500/35 rounded-lg px-2 py-1">
+                Currently in Movement Phase — tap <strong>End Movement →</strong> when ready to attack!
+              </div>
+            )}
 
           {areaCounters.length === 0 ? (
             <p className="text-[11px] text-slate-500">Unoccupied territory.</p>
